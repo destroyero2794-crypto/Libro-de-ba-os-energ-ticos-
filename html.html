@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <!-- Configuración básica y adaptabilidad móvil -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aguas Sagradas — Libro Interactivo de Baños Energéticos (2027)</title>
+
+  <!-- Tipografías editoriales: Inter para lectura/interfaz y Cormorant Garamond para títulos y decretos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          },
+          colors: {
+            midnight: '#16263B',
+            sage: '#7A917E',
+            gold: '#C8A252',
+            cream: '#F7F2E8',
+            roseclay: '#E4C1C1',
+            terracotta: '#B56B50'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Tone.js para campana tibetana suave en el temporizador (sin archivos externos) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       VARIABLES DE TEMA: PERGAMINO SOLAR (DÍA) Y CIELO NOCTURNO (NOCHE)
+       ===================================================================== */
+    :root {
+      --bg-page: #F5EFE3;
+      --bg-surface: #FCF9F2;
+      --bg-elevated: #FFFFFF;
+      --bg-soft: #ECE4D3;
+      --bg-sidebar: #EFE8D9;
+      --text-main: #232A2E;
+      --text-muted: #5A6260;
+      --text-heading: #16263B;
+      --accent-gold: #B08633;
+      --accent-sage: #58725D;
+      --accent-rose: #A6616A;
+      --accent-bitter: #466066;
+      --accent-sweet: #9E6830;
+      --border-soft: rgba(22, 38, 59, 0.12);
+      --border-gold: rgba(176, 134, 51, 0.35);
+      --shadow-card: 0 10px 30px -12px rgba(22, 38, 59, 0.12);
+      --decree-bg: linear-gradient(135deg, rgba(200,162,82,0.10), rgba(122,145,126,0.08));
+      --paper-pattern: radial-gradient(rgba(176, 134, 51, 0.05) 1px, transparent 0);
+    }
+
+    html.dark {
+      --bg-page: #0E1724;
+      --bg-surface: #142235;
+      --bg-elevated: #1A2B42;
+      --bg-soft: #1F324B;
+      --bg-sidebar: #111D2D;
+      --text-main: #EBE4D6;
+      --text-muted: #A9B5C2;
+      --text-heading: #F7E8C3;
+      --accent-gold: #DFBA6B;
+      --accent-sage: #8FB396;
+      --accent-rose: #E4AEB4;
+      --accent-bitter: #7FB2BC;
+      --accent-sweet: #E6B273;
+      --border-soft: rgba(235, 228, 214, 0.12);
+      --border-gold: rgba(223, 186, 107, 0.36);
+      --shadow-card: 0 14px 36px -12px rgba(0, 0, 0, 0.45);
+      --decree-bg: linear-gradient(135deg, rgba(223,186,107,0.12), rgba(143,179,150,0.08));
+      --paper-pattern: radial-gradient(rgba(223, 186, 107, 0.04) 1px, transparent 0);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: var(--paper-pattern);
+      background-size: 28px 28px;
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .theme-surface { background-color: var(--bg-surface); border-color: var(--border-soft); }
+    .theme-elevated { background-color: var(--bg-elevated); border-color: var(--border-soft); box-shadow: var(--shadow-card); }
+    .theme-soft { background-color: var(--bg-soft); border-color: var(--border-soft); }
+    .theme-sidebar { background-color: var(--bg-sidebar); border-color: var(--border-soft); }
+    .theme-heading { color: var(--text-heading); }
+    .theme-muted { color: var(--text-muted); }
+    .theme-gold { color: var(--accent-gold); }
+    .theme-border-gold { border-color: var(--border-gold); }
+    .decree-box { background: var(--decree-bg); border-left: 3px solid var(--accent-gold); }
+
+    /* Letra capitular clásica para inicios de capítulo */
+    .drop-cap::first-letter {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 3.45rem;
+      line-height: 0.85;
+      float: left;
+      margin-right: 0.5rem;
+      margin-top: 0.15rem;
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    /* Animaciones sutiles para portada, láminas y respiración */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(200, 162, 82, 0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(200, 162, 82, 0); }
+    }
+    .animate-float { animation: floatSoft 6s ease-in-out infinite; }
+    .animate-fade-in { animation: fadeSlideIn 0.4s ease-out both; }
+    .twinkle { animation: twinkle 3.2s ease-in-out infinite; }
+    .pulse-ring { animation: pulseRing 3s ease-in-out infinite; }
+
+    /* Rueda zodiacal interactiva */
+    .zodiac-wedge {
+      cursor: pointer;
+      transition: transform 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
+      transform-origin: 220px 220px;
+    }
+    .zodiac-wedge:hover {
+      filter: brightness(1.16);
+    }
+    .zodiac-wedge.active-sign path {
+      stroke: #F7D87C;
+      stroke-width: 2.6;
+      filter: drop-shadow(0 0 8px rgba(247, 216, 124, 0.45));
+    }
+
+    /* Checkboxes estilizados para ingredientes y protocolo 72h */
+    .ritual-check:checked + span {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    /* Círculo de respiración guiada 4-2-6 */
+    #breath-orb {
+      transition: transform 4s ease-in-out, background-color 1s ease;
+    }
+
+    /* Scrollbar refinado */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(176, 134, 51, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(176, 134, 51, 0.55); }
+
+    /* Marco ornamental para láminas ilustradas */
+    .plate-frame {
+      border: 1px solid var(--border-gold);
+      border-radius: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Modo impresión editorial */
+    @media print {
+      #sidebar, #top-header, #floating-controls, #toast-container, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #111111 !important; }
+      .main-content { margin-left: 0 !important; padding: 0 !important; }
+      .plate-frame, .theme-elevated { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- Barra sutil de progreso de lectura superior -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent no-print">
+    <div id="reading-progress" class="h-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #7A917E, #C8A252, #E4C1C1);"></div>
+  </div>
+
+  <!-- Encabezado superior responsive -->
+  <header id="top-header" class="fixed top-1 left-0 right-0 z-40 h-16 px-3 sm:px-6 flex items-center justify-between border-b backdrop-blur-md theme-surface/90">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <button id="btn-menu" aria-label="Abrir índice del libro" class="lg:hidden p-2.5 rounded-xl border theme-soft hover:opacity-90 active:scale-95 transition touch-manipulation">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+      </button>
+      <button id="btn-home" class="flex items-center gap-2.5 text-left min-w-0 group">
+        <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border theme-border-gold" style="background: linear-gradient(135deg, #16263B, #253d5c);">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            <circle cx="17" cy="6" r="1" fill="currentColor"/>
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <h1 class="font-serif text-lg sm:text-xl font-bold leading-none theme-heading truncate group-hover:opacity-80 transition">Aguas Sagradas</h1>
+          <p class="text-[11px] sm:text-xs theme-muted truncate mt-0.5">Libro Interactivo · 2026–2027</p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Acciones rápidas del encabezado -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-search" title="Buscar baños o plantas" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border theme-soft text-xs sm:text-sm hover:opacity-90 active:scale-95 transition">
+        <svg class="w-4 h-4 theme-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+        </svg>
+        <span class="hidden md:inline">Buscar</span>
+      </button>
+
+      <button id="btn-favorites" title="Ver mis baños favoritos" class="relative flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border theme-soft text-xs sm:text-sm hover:opacity-90 active:scale-95 transition">
+        <svg class="w-4 h-4" style="color: var(--accent-rose);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
+        </svg>
+        <span id="fav-count" class="text-xs font-semibold">0</span>
+      </button>
+
+      <button id="btn-timer-open" title="Temporizador y respiración" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border theme-border-gold text-xs sm:text-sm hover:opacity-90 active:scale-95 transition" style="background: rgba(200,162,82,0.12);">
+        <svg class="w-4 h-4 theme-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 2h6"/>
+        </svg>
+        <span class="hidden sm:inline font-medium">Ritual</span>
+      </button>
+
+      <button id="btn-theme" title="Cambiar modo día / noche" aria-label="Cambiar tema" class="p-2.5 rounded-xl border theme-soft hover:opacity-90 active:scale-95 transition">
+        <svg id="icon-moon" class="w-4 h-4 theme-heading" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+        </svg>
+        <svg id="icon-sun" class="w-4 h-4 text-amber-300 hidden" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo translúcido para cerrar el índice en móvil -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] hidden lg:hidden"></div>
+
+  <!-- Índice lateral del libro (Sidebar desktop / Drawer móvil) -->
+  <aside id="sidebar" class="fixed top-0 lg:top-[4.25rem] bottom-0 left-0 z-50 lg:z-30 w-80 max-w-[85vw] border-r theme-sidebar transform -translate-x-full lg:translate-x-0 transition-transform duration-300 flex flex-col">
+    <!-- Cabecera del cajón en móvil -->
+    <div class="lg:hidden flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-soft);">
+      <div>
+        <p class="font-serif text-xl font-bold theme-heading">Índice del Libro</p>
+        <p class="text-xs theme-muted">33 rituales · 27 plantas</p>
+      </div>
+      <button id="btn-close-sidebar" aria-label="Cerrar menú" class="p-2 rounded-xl border theme-soft">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Navegación de capítulos -->
+    <div class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="toc-list">
+      <!-- Se renderiza dinámicamente desde JS -->
+    </div>
+
+    <!-- Pie de la barra lateral: Modo continuo e impresión -->
+    <div class="p-3 border-t space-y-2" style="border-color: var(--border-soft);">
+      <div class="flex items-center justify-between px-2 py-1 text-xs theme-muted">
+        <span>Modo lectura continua</span>
+        <button id="btn-toggle-continuous" class="px-2.5 py-1 rounded-full border theme-border-gold text-[11px] font-semibold transition" style="color: var(--accent-gold);">
+          Paginado
+        </button>
+      </div>
+      <button id="btn-print" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border theme-soft text-xs font-medium hover:opacity-90 transition">
+        <svg class="w-4 h-4 theme-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v6H6v-6Z"/>
+        </svg>
+        Imprimir vista actual / PDF
+      </button>
+    </div>
+  </aside>
+
+  <!-- Área principal del libro -->
+  <main class="main-content lg:ml-80 pt-[4.5rem] pb-20 px-3 sm:px-6 lg:px-10 min-h-screen">
+    <div id="book-container" class="max-w-5xl mx-auto">
+      <!-- Aquí se inyecta dinámicamente cada capítulo, portada, zodiaco y apéndices -->
+    </div>
+  </main>
+
+  <!-- Modal / Panel Flotante de Búsqueda Global -->
+  <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 px-3 bg-black/55 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl border theme-elevated overflow-hidden animate-fade-in">
+      <div class="flex items-center gap-3 p-4 border-b" style="border-color: var(--border-soft);">
+        <svg class="w-5 h-5 theme-gold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+        </svg>
+        <input id="global-search-input" type="text" placeholder="Busca un baño, intención o planta (ej. ruda, amor, empleo, Leo, lavanda)..." class="w-full bg-transparent outline-none text-sm sm:text-base placeholder:opacity-60" />
+        <button id="btn-close-search" class="px-2.5 py-1 rounded-lg border theme-soft text-xs font-medium">Cerrar</button>
+      </div>
+      <div class="px-4 py-2.5 flex flex-wrap gap-1.5 border-b" style="border-color: var(--border-soft);">
+        <button data-q="amargo" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Amargos</button>
+        <button data-q="dulce" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Dulces</button>
+        <button data-q="romero" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Romero</button>
+        <button data-q="canela" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Canela</button>
+        <button data-q="hogar" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Hogar</button>
+        <button data-q="empleo" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Trabajo</button>
+        <button data-q="2027" class="quick-filter px-2.5 py-1 rounded-full border theme-soft text-xs hover:border-amber-500 transition">Zodiaco 2027</button>
+      </div>
+      <div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 sm:p-4 space-y-2">
+        <!-- Resultados dinámicos -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Compañero de Ritual: Temporizador + Campana + Respiración 4-2-6 -->
+  <div id="timer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl border theme-elevated overflow-hidden animate-fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b" style="border-color: var(--border-soft);">
+        <div>
+          <h3 class="font-serif text-2xl font-bold theme-heading leading-none">Compañero de Ritual</h3>
+          <p class="text-xs theme-muted mt-1">Temporizador de cocción, reposo y respiración</p>
+        </div>
+        <button id="btn-close-timer" aria-label="Cerrar temporizador" class="p-2 rounded-xl border theme-soft">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Pestañas internas -->
+      <div class="grid grid-cols-2 p-1.5 mx-6 mt-4 rounded-xl border theme-soft">
+        <button id="tab-timer" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Temporizador</button>
+        <button id="tab-breath" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition opacity-70">Respiración 4-2-6</button>
+      </div>
+
+      <!-- Panel Temporizador -->
+      <div id="panel-timer" class="p-6 text-center space-y-5">
+        <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="5" class="opacity-15"/>
+            <circle id="timer-ring" cx="60" cy="60" r="52" fill="none" stroke="#C8A252" stroke-width="5" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span id="timer-display" class="font-serif text-4xl font-bold theme-heading tabular-nums">15:00</span>
+            <span id="timer-label" class="text-[11px] uppercase tracking-widest theme-muted mt-1">Reposo tapado</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1.5">
+          <button data-sec="180" data-lbl="Pausa baño" class="timer-preset py-2 px-1 rounded-xl border theme-soft text-xs font-medium hover:border-amber-500 transition">3 min</button>
+          <button data-sec="480" data-lbl="Decocción" class="timer-preset py-2 px-1 rounded-xl border theme-soft text-xs font-medium hover:border-amber-500 transition">8 min</button>
+          <button data-sec="600" data-lbl="Infusión" class="timer-preset py-2 px-1 rounded-xl border theme-soft text-xs font-medium hover:border-amber-500 transition">10 min</button>
+          <button data-sec="900" data-lbl="Reposo" class="timer-preset py-2 px-1 rounded-xl border theme-border-gold text-xs font-semibold transition" style="background: rgba(200,162,82,0.12);">15 min</button>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button id="btn-timer-start" class="px-6 py-2.5 rounded-xl font-semibold text-sm text-white shadow transition active:scale-95" style="background: linear-gradient(135deg, #58725D, #16263B);">Iniciar</button>
+          <button id="btn-timer-reset" class="px-4 py-2.5 rounded-xl border theme-soft text-sm font-medium transition active:scale-95">Reiniciar</button>
+          <button id="btn-test-bell" title="Probar sonido de campana suave" class="p-2.5 rounded-xl border theme-border-gold transition active:scale-95">
+            <svg class="w-4 h-4 theme-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/>
+            </svg>
+          </button>
+        </div>
+        <p class="text-[11px] theme-muted">Al finalizar sonará un cuenco tibetano suave generado localmente.</p>
+      </div>
+
+      <!-- Panel Respiración 4-2-6 -->
+      <div id="panel-breath" class="p-6 text-center space-y-5 hidden">
+        <div class="h-48 flex items-center justify-center">
+          <div id="breath-orb" class="w-24 h-24 rounded-full flex items-center justify-center text-white font-serif text-xl font-semibold shadow-lg" style="background: radial-gradient(circle at 30% 30%, #E0C173, #58725D); transform: scale(1);">
+            <span id="breath-count" class="text-2xl">•</span>
+          </div>
+        </div>
+        <div>
+          <p id="breath-phase" class="font-serif text-2xl font-bold theme-heading">Listo para pausar</p>
+          <p class="text-xs theme-muted mt-1">Inhala 4s · Sostén 2s · Exhala 6s (integración post-baño)</p>
+        </div>
+        <button id="btn-breath-toggle" class="px-7 py-2.5 rounded-xl font-semibold text-sm text-white shadow transition active:scale-95" style="background: linear-gradient(135deg, #58725D, #16263B);">Comenzar ciclo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de avisos flotantes (Toast) — nunca usamos alert() -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+  /* =========================================================================
+     AGUAS SAGRADAS — MOTOR INTERACTIVO, DATOS COMPLETOS E ILUSTRACIONES SVG
+     ========================================================================= */
+
+  // -------------------------------------------------------------------------
+  // 1. UTILIDADES SEGURAS (Almacenamiento, escape HTML, portapapeles, sonido)
+  // -------------------------------------------------------------------------
+  const Storage = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem('aguas_sagradas_' + key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    },
+    set(key, val) {
+      try {
+        localStorage.setItem('aguas_sagradas_' + key, JSON.stringify(val));
+      } catch (e) { /* Modo privado o cuota llena */ }
+    }
+  };
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(msg, icon = '✦') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-xl border flex items-center gap-2 animate-fade-in';
+    el.style.cssText = 'background: #16263B; color: #F7F2E8; border-color: rgba(200,162,82,0.55);';
+    el.innerHTML = `<span style="color:#DFBA6B;">${icon}</span><span>${escapeHTML(msg)}</span>`;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(8px)';
+      setTimeout(() => el.remove(), 380);
+    }, 2600);
+  }
+
+  function copyTextSafe(text, label = 'Decreto copiado') {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) showToast(label, '❦');
+      else showToast('No se pudo copiar automáticamente', '!');
+    } catch (e) {
+      showToast('Copia manual disponible seleccionando el texto', '!');
+    }
+  }
+
+  let bowlSynth = null;
+  async function playSingingBowl() {
+    try {
+      if (typeof Tone === 'undefined') return;
+      await Tone.start();
+      if (!bowlSynth) {
+        bowlSynth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.08, decay: 2.8, sustain: 0.15, release: 3.2 }
+        }).toDestination();
+        bowlSynth.volume.value = -10;
+      }
+      const now = Tone.now();
+      bowlSynth.triggerAttackRelease(['C4', 'G4', 'E5'], 3.2, now);
+    } catch (e) { /* Audio deshabilitado en navegador */ }
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. ILUSTRACIONES VECTORIALES ARTÍSTICAS (LÁMINAS + 12 SIGNOS ZODIACALES)
+  // -------------------------------------------------------------------------
+  const Illustrations = {
+    // Portada principal: "La Diosa del Cántaro y el Jardín Nocturno"
+    cover() {
+      return `
+      <svg viewBox="0 0 600 420" class="w-full h-auto block" role="img" aria-label="Ilustración de portada: La Diosa del Cántaro y el Jardín Nocturno">
+        <defs>
+          <radialGradient id="cov-sky" cx="50%" cy="35%" r="72%">
+            <stop offset="0%" stop-color="#294366"/>
+            <stop offset="65%" stop-color="#16263B"/>
+            <stop offset="100%" stop-color="#0D1827"/>
+          </radialGradient>
+          <linearGradient id="cov-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F7F2E8"/>
+            <stop offset="45%" stop-color="#B9D9E2"/>
+            <stop offset="100%" stop-color="#7A917E" stop-opacity="0.35"/>
+          </linearGradient>
+          <linearGradient id="cov-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F3D999"/>
+            <stop offset="50%" stop-color="#C8A252"/>
+            <stop offset="100%" stop-color="#8C6B28"/>
+          </linearGradient>
+          <linearGradient id="cov-clay" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#D79072"/>
+            <stop offset="60%" stop-color="#B56B50"/>
+            <stop offset="100%" stop-color="#7D4331"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Fondo cielo medianoche -->
+        <rect width="600" height="420" fill="url(#cov-sky)" rx="18"/>
+
+        <!-- Marco grabado en oro fino -->
+        <rect x="14" y="14" width="572" height="392" rx="14" fill="none" stroke="url(#cov-gold)" stroke-width="1.3" stroke-opacity="0.65"/>
+        <rect x="22" y="22" width="556" height="376" rx="10" fill="none" stroke="url(#cov-gold)" stroke-width="0.6" stroke-dasharray="4 4" stroke-opacity="0.45"/>
+
+        <!-- Rueda de constelaciones (12 nodos zodiacales) -->
+        <circle cx="300" cy="175" r="142" fill="none" stroke="url(#cov-gold)" stroke-width="0.9" stroke-opacity="0.45"/>
+        <circle cx="300" cy="175" r="126" fill="none" stroke="url(#cov-gold)" stroke-width="0.5" stroke-dasharray="2 5" stroke-opacity="0.4"/>
+        ${Array.from({ length: 12 }, (_, i) => {
+          const ang = (i * 30 - 90) * Math.PI / 180;
+          const x = 300 + Math.cos(ang) * 142;
+          const y = 175 + Math.sin(ang) * 142;
+          const nx = 300 + Math.cos((i * 30 - 60) * Math.PI / 180) * 142;
+          const ny = 175 + Math.sin((i * 30 - 60) * Math.PI / 180) * 142;
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#F3D999" class="twinkle" style="animation-delay:${i*0.25}s"/>
+                  <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#C8A252" stroke-width="0.45" stroke-opacity="0.35"/>`;
+        }).join('')}
+
+        <!-- Luna creciente dorada -->
+        <path d="M300 66 a62 62 0 1 0 58 84 a49 49 0 1 1 -58 -84 Z" fill="url(#cov-gold)" opacity="0.9"/>
+
+        <!-- Estrella central de ocho puntas -->
+        <g transform="translate(328,108)" fill="#F7F2E8" opacity="0.9">
+          <path d="M0 -14 L3 -3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3 -3 Z"/>
+        </g>
+
+        <!-- Estrellas del fondo -->
+        <g fill="#F3D999" opacity="0.8">
+          <circle cx="95" cy="82" r="1.8" class="twinkle"/>
+          <circle cx="132" cy="140" r="1.3"/>
+          <circle cx="490" cy="95" r="2" class="twinkle" style="animation-delay:0.8s"/>
+          <circle cx="465" cy="168" r="1.4"/>
+          <circle cx="520" cy="240" r="1.6" class="twinkle" style="animation-delay:1.4s"/>
+          <circle cx="80" cy="245" r="1.7" class="twinkle" style="animation-delay:1.1s"/>
+          <circle cx="185" cy="65" r="1.5"/>
+          <circle cx="420" cy="58" r="1.4"/>
+        </g>
+
+        <!-- Silueta serena y cántaro de barro -->
+        <g transform="translate(0, 6)">
+          <!-- Halo posterior -->
+          <circle cx="290" cy="186" r="46" fill="#C8A252" opacity="0.1"/>
+          <!-- Silueta mística (cuello, hombros, tocado lunar) -->
+          <path d="M236 225 C242 184, 255 160, 272 152 C271 135, 281 124, 294 126 C305 128, 311 139, 307 153 C325 160, 336 177, 344 198 C332 204, 316 205, 302 200 L294 252 L245 256 Z" fill="#0F1C2D" stroke="url(#cov-gold)" stroke-width="1.2"/>
+          <!-- Cabello ondulado -->
+          <path d="M273 142 C258 148, 250 174, 253 198 C258 186, 263 170, 269 158" fill="#0D1827" stroke="#C8A252" stroke-width="0.9"/>
+
+          <!-- Cántaro artesanal de terracota inclinado -->
+          <g transform="translate(328,176) rotate(36)">
+            <ellipse cx="0" cy="-22" rx="13" ry="4.5" fill="#633324" stroke="#E4B58D" stroke-width="1"/>
+            <path d="M-11 -22 C-12 -10, -24 2, -23 22 C-22 39, -12 48, 0 48 C12 48, 22 39, 23 22 C24 2, 12 -10, 11 -22 Z" fill="url(#cov-clay)" stroke="#E5B994" stroke-width="1"/>
+            <!-- Asa -->
+            <path d="M-11 -14 C-28 -12, -31 12, -19 20" fill="none" stroke="#D79072" stroke-width="4" stroke-linecap="round"/>
+            <!-- Grabado decorativo del cántaro -->
+            <path d="M-19 10 Q0 18 19 10" fill="none" stroke="#F3D999" stroke-width="1" stroke-opacity="0.75"/>
+            <path d="M-21 20 Q0 28 21 20" fill="none" stroke="#F3D999" stroke-width="1" stroke-dasharray="2 3" stroke-opacity="0.7"/>
+          </g>
+        </g>
+
+        <!-- Chorro de agua plateada que fluye en ondas -->
+        <path d="M358 205 C392 225, 385 278, 342 308 C312 328, 290 356, 300 398 L266 398 C258 358, 286 322, 318 294 C350 266, 360 230, 346 210 Z" fill="url(#cov-water)" opacity="0.88"/>
+        <path d="M352 210 C376 238, 362 276, 326 306 C296 330, 282 356, 286 394" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-opacity="0.8"/>
+
+        <!-- Ondas suaves en el borde inferior -->
+        <path d="M22 360 Q110 342 200 362 T390 360 T578 354 L578 398 L22 398 Z" fill="#1F364C" opacity="0.7"/>
+        <path d="M22 376 Q140 356 260 378 T578 370" fill="none" stroke="#B9D9E2" stroke-width="1" stroke-opacity="0.45"/>
+
+        <!-- Botánica flotante: pétalos de rosa, hojas de laurel, espigas de lavanda y romero -->
+        <!-- Pétalos rosa cuarzo -->
+        <g fill="#E4C1C1" opacity="0.92">
+          <path d="M298 318 C308 308, 322 315, 314 328 C306 334, 295 328, 298 318 Z"/>
+          <path d="M352 332 C364 324, 376 334, 366 344 C356 349, 346 340, 352 332 Z"/>
+          <path d="M242 340 C252 330, 266 336, 258 349 C250 354, 238 348, 242 340 Z"/>
+          <path d="M322 365 C332 355, 345 362, 336 373 C328 377, 318 372, 322 365 Z"/>
+        </g>
+
+        <!-- Rama de laurel izquierda -->
+        <g transform="translate(88,332) rotate(-18)" fill="#7A917E" stroke="#C8A252" stroke-width="0.6">
+          <path d="M0 0 Q55 -18 118 -8" fill="none" stroke="#9EB5A2" stroke-width="1.8"/>
+          <ellipse cx="26" cy="-16" rx="14" ry="5.5" transform="rotate(-38 26 -16)"/>
+          <ellipse cx="52" cy="-21" rx="15" ry="5.5" transform="rotate(-34 52 -21)"/>
+          <ellipse cx="80" cy="-22" rx="14" ry="5.5" transform="rotate(-28 80 -22)"/>
+          <ellipse cx="32" cy="-1" rx="14" ry="5.5" transform="rotate(24 32 -1)"/>
+          <ellipse cx="62" cy="-2" rx="14" ry="5.5" transform="rotate(22 62 -2)"/>
+          <ellipse cx="92" cy="-1" rx="13" ry="5" transform="rotate(16 92 -1)"/>
+        </g>
+
+        <!-- Espigas de lavanda derecha -->
+        <g transform="translate(498,350) rotate(22)">
+          <path d="M0 0 Q-38 -36 -74 -72" fill="none" stroke="#7A917E" stroke-width="1.8"/>
+          <path d="M12 -4 Q-18 -46 -40 -86" fill="none" stroke="#7A917E" stroke-width="1.5"/>
+          <g fill="#B9A6DC">
+            <ellipse cx="-58" cy="-56" rx="5" ry="3.2" transform="rotate(-40 -58 -56)"/>
+            <ellipse cx="-66" cy="-64" rx="4.5" ry="3" transform="rotate(-40 -66 -64)"/>
+            <ellipse cx="-74" cy="-72" rx="4" ry="2.6" transform="rotate(-40 -74 -72)"/>
+            <ellipse cx="-30" cy="-68" rx="4.8" ry="3" transform="rotate(-60 -30 -68)"/>
+            <ellipse cx="-35" cy="-77" rx="4.5" ry="2.8" transform="rotate(-60 -35 -77)"/>
+            <ellipse cx="-40" cy="-86" rx="4" ry="2.4" transform="rotate(-60 -40 -86)"/>
+          </g>
+        </g>
+
+        <!-- Etiqueta ornamental inferior -->
+        <text x="300" y="387" text-anchor="middle" fill="#F3D999" font-family="Cormorant Garamond, Georgia, serif" font-size="14" letter-spacing="4">✦ AGUAS SAGRADAS · 2027 ✦</text>
+      </svg>`;
+    },
+
+    // Láminas artísticas de los 9 capítulos
+    chapterPlate(chapterKey) {
+      const plates = {
+        cap1: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina I: Anatomía de la Mesa Ritual">
+          <defs>
+            <linearGradient id="c1-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ECE2CF"/><stop offset="100%" stop-color="#DFD2B8"/></linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c1-bg)"/>
+          <!-- Vetas sutiles de madera -->
+          <path d="M0 45 Q180 35 340 50 T640 42 M0 115 Q200 128 400 110 T640 122 M0 190 Q190 175 420 192 T640 185" fill="none" stroke="#B69B73" stroke-opacity="0.28" stroke-width="1.4"/>
+          <rect x="14" y="14" width="612" height="212" rx="12" fill="none" stroke="#9B7A3B" stroke-opacity="0.45"/>
+
+          <!-- Manojo amargo (izquierda) -->
+          <g transform="translate(88,120)">
+            <ellipse cx="0" cy="4" rx="44" ry="44" fill="#7A917E" fill-opacity="0.16"/>
+            <path d="M-22 36 C-12 6, -4 -22, 6 -44 M-8 38 C0 4, 8 -18, 22 -36 M-28 24 C-14 0, -20 -18, -14 -40" fill="none" stroke="#3F5B47" stroke-width="3" stroke-linecap="round"/>
+            <path d="M-18 -8 L-28 -16 M-12 -18 L-22 -26 M-4 -26 L6 -34 M8 -14 L20 -20 M0 -4 L12 -10 M-8 14 L-20 8" stroke="#4D6E55" stroke-width="4" stroke-linecap="round"/>
+            <rect x="-20" y="10" width="28" height="7" rx="3" fill="#B58E58" transform="rotate(-12 -6 13)"/>
+            <text x="0" y="68" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" fill="#233229" font-weight="600">Hierbas Amargas</text>
+          </g>
+
+          <!-- Olla central de peltre -->
+          <g transform="translate(235,118)">
+            <circle cx="0" cy="0" r="46" fill="#2B3D52" stroke="#F7F2E8" stroke-width="4"/>
+            <circle cx="0" cy="0" r="37" fill="#3D5670"/>
+            <!-- Ondas de agua caliente -->
+            <circle cx="0" cy="0" r="24" fill="none" stroke="#B9D9E2" stroke-opacity="0.45" stroke-width="1.2"/>
+            <ellipse cx="-10" cy="-12" rx="6" ry="3" fill="#88A48C" transform="rotate(-25 -10 -12)"/>
+            <ellipse cx="14" cy="10" rx="5" ry="2.5" fill="#E4C1C1" transform="rotate(20 14 10)"/>
+            <!-- Asas -->
+            <rect x="-56" y="-8" width="12" height="16" rx="5" fill="#1E2C3C"/>
+            <rect x="44" y="-8" width="12" height="16" rx="5" fill="#1E2C3C"/>
+            <text x="0" y="70" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" fill="#16263B" font-weight="600">Olla Dedicada</text>
+          </g>
+
+          <!-- Cuenco de sal marina -->
+          <g transform="translate(362,82)">
+            <circle cx="0" cy="0" r="27" fill="#FCF9F2" stroke="#C8B9A0" stroke-width="2.5"/>
+            <circle cx="0" cy="0" r="20" fill="#EAE5DA"/>
+            <g fill="#FFFFFF" opacity="0.95">
+              <circle cx="-6" cy="-5" r="2.2"/><circle cx="4" cy="-6" r="2"/><circle cx="0" cy="2" r="2.6"/><circle cx="-7" cy="6" r="1.8"/><circle cx="8" cy="4" r="2.1"/><circle cx="2" cy="9" r="1.7"/>
+            </g>
+            <text x="0" y="42" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11.5" fill="#3D372E" font-weight="600">Sal Marina</text>
+          </g>
+
+          <!-- Tarro de miel dorada -->
+          <g transform="translate(362,158)">
+            <circle cx="0" cy="0" r="24" fill="#FCF9F2" stroke="#B8934A" stroke-width="2"/>
+            <circle cx="0" cy="0" r="17" fill="#D99B29"/>
+            <path d="M-8 -4 A10 10 0 0 1 6 -9" fill="none" stroke="#FFF3C4" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="0" y="38" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11.5" fill="#5A3F12" font-weight="600">Miel Pura</text>
+          </g>
+
+          <!-- Manojo dulce (flores) -->
+          <g transform="translate(476,120)">
+            <ellipse cx="0" cy="4" rx="44" ry="44" fill="#E4C1C1" fill-opacity="0.22"/>
+            <path d="M-12 36 L6 -32 M8 36 L-8 -28" stroke="#6E8A68" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Rosas y manzanillas -->
+            <circle cx="8" cy="-22" r="12" fill="#E2A4A8"/><circle cx="8" cy="-22" r="6" fill="#C9737D"/>
+            <circle cx="-12" cy="-14" r="10" fill="#F2C8C8"/><circle cx="-12" cy="-14" r="4.5" fill="#CE8086"/>
+            <circle cx="14" cy="4" r="8" fill="#FFFDF6"/><circle cx="14" cy="4" r="3.5" fill="#DDA834"/>
+            <circle cx="-14" cy="10" r="7" fill="#FFFDF6"/><circle cx="-14" cy="10" r="3" fill="#DDA834"/>
+            <text x="0" y="68" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" fill="#5E2F36" font-weight="600">Hierbas Dulces</text>
+          </g>
+
+          <!-- Vela blanca encendida -->
+          <g transform="translate(566,118)">
+            <circle cx="0" cy="0" r="24" fill="#F7D87C" fill-opacity="0.28"/>
+            <circle cx="0" cy="0" r="18" fill="#FAF6EE" stroke="#C8A252" stroke-width="1.5"/>
+            <circle cx="0" cy="0" r="9" fill="#F7D87C"/>
+            <circle cx="0" cy="0" r="4.5" fill="#E9932B"/>
+            <circle cx="0" cy="0" r="2" fill="#FFFFFF"/>
+            <text x="0" y="42" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="11.5" fill="#4A3E2A" font-weight="600">Vela</text>
+          </g>
+        </svg>`,
+
+        cap2: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina II: El Umbral de Humo y Sal">
+          <defs>
+            <linearGradient id="c2-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#354856"/>
+              <stop offset="55%" stop-color="#536874"/>
+              <stop offset="100%" stop-color="#E8D8B0"/>
+            </linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c2-bg)"/>
+          <!-- Rayos claros que emergen arriba -->
+          <polygon points="320,10 210,160 430,160" fill="#FBF0D1" fill-opacity="0.2"/>
+          <polygon points="320,10 140,120 500,120" fill="#FBF0D1" fill-opacity="0.1"/>
+          <!-- Espirales de humo aromático purificador -->
+          <g fill="none" stroke="#F4F6F7" stroke-linecap="round">
+            <path d="M292 152 C272 118, 318 96, 294 64 C282 48, 298 30, 314 22" stroke-width="2.4" stroke-opacity="0.72"/>
+            <path d="M326 152 C354 114, 304 88, 338 56 C352 44, 344 26, 332 18" stroke-width="2" stroke-opacity="0.6"/>
+            <path d="M310 156 C312 126, 340 112, 320 82" stroke-width="1.3" stroke-opacity="0.5" stroke-dasharray="3 4"/>
+          </g>
+          <!-- Cuenco cerámico humeante -->
+          <path d="M236 164 Q320 144 404 164 L384 210 Q320 226 256 210 Z" fill="#28373E" stroke="#DDE3E5" stroke-width="1.4"/>
+          <ellipse cx="320" cy="164" rx="84" ry="16" fill="#3D555E" stroke="#F4F6F7" stroke-opacity="0.45"/>
+          <!-- Granos de sal cayendo -->
+          <g fill="#FFFFFF" opacity="0.9">
+            <circle cx="308" cy="112" r="2.2"/><circle cx="322" cy="126" r="2"/><circle cx="315" cy="140" r="2.5"/><circle cx="328" cy="148" r="1.8"/><circle cx="304" cy="130" r="1.7"/>
+          </g>
+          <!-- Ramas de romero, ruda y eucalipto -->
+          <path d="M266 158 C222 142, 186 122, 152 108" fill="none" stroke="#2D4A38" stroke-width="3" stroke-linecap="round"/>
+          <g fill="#5B8269" stroke="#23392A" stroke-width="0.6">
+            <ellipse cx="222" cy="138" rx="14" ry="8" transform="rotate(-24 222 138)"/>
+            <ellipse cx="192" cy="124" rx="15" ry="9" transform="rotate(-18 192 124)"/>
+            <ellipse cx="164" cy="112" rx="13" ry="8" transform="rotate(-12 164 112)"/>
+          </g>
+          <path d="M374 158 C422 140, 456 126, 492 108" fill="none" stroke="#2D4A38" stroke-width="3" stroke-linecap="round"/>
+          <g fill="#7A9A84">
+            <circle cx="424" cy="136" r="11"/><circle cx="450" cy="122" r="12"/><circle cx="476" cy="112" r="10"/>
+          </g>
+          <text x="320" y="232" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" letter-spacing="3" fill="#233238" font-weight="600">✧  DESCARGA · HUMO · SAL  ✧</text>
+        </svg>`,
+
+        cap3: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina III: El Cáliz de Pétalos y Miel">
+          <defs>
+            <linearGradient id="c3-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FBF0EC"/><stop offset="100%" stop-color="#EED4D4"/></linearGradient>
+            <radialGradient id="c3-amb" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#F6C86E"/><stop offset="100%" stop-color="#B9762C"/></radialGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c3-bg)"/>
+          <!-- Arco de rosales silvestres -->
+          <path d="M120 220 C120 82, 210 26, 320 26 C430 26, 520 82, 520 220" fill="none" stroke="#6E8A6A" stroke-width="2.6"/>
+          <!-- Rosas del arco -->
+          <g>
+            <circle cx="152" cy="120" r="15" fill="#DF8F98"/><circle cx="152" cy="120" r="7" fill="#B95462"/>
+            <circle cx="206" cy="58" r="13" fill="#EEB6BC"/><circle cx="206" cy="58" r="6" fill="#C9737E"/>
+            <circle cx="320" cy="28" r="16" fill="#DE838F"/><circle cx="320" cy="28" r="8" fill="#A64655"/>
+            <circle cx="436" cy="60" r="13" fill="#EEB6BC"/><circle cx="436" cy="60" r="6" fill="#C9737E"/>
+            <circle cx="488" cy="122" r="15" fill="#DF8F98"/><circle cx="488" cy="122" r="7" fill="#B95462"/>
+          </g>
+          <!-- Cuenco de porcelana blanca con agua ambarina -->
+          <path d="M236 146 Q320 128 404 146 L382 198 Q320 218 258 198 Z" fill="#FFFDF9" stroke="#D1C2B0" stroke-width="2"/>
+          <ellipse cx="320" cy="146" rx="84" ry="18" fill="url(#c3-amb)" stroke="#FFFDF9" stroke-width="2"/>
+          <!-- Canela, anís estrellado y pétalos flotando -->
+          <rect x="278" y="138" width="46" height="7" rx="3" fill="#7F4625" transform="rotate(-14 300 141)"/>
+          <g transform="translate(352,144)" fill="#5B2F18">
+            <path d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z"/>
+          </g>
+          <path d="M312 152 C320 144, 332 148, 326 157 Z" fill="#F29EAA"/>
+          <path d="M286 154 C294 146, 304 150, 298 158 Z" fill="#E87C8C"/>
+          <!-- Cuarzo rosa al pie -->
+          <polygon points="418,200 434,174 454,180 462,202 436,208" fill="#F1BAC2" stroke="#C57D87" stroke-width="1.2"/>
+          <polygon points="434,174 446,192 462,202" fill="#E69EA9" opacity="0.7"/>
+          <text x="320" y="230" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" letter-spacing="3" fill="#763A45" font-weight="600">❀  ROSAS · ANÍS · MIEL  ❀</text>
+        </svg>`,
+
+        cap4: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina IV: La Puerta de los Aromas">
+          <defs>
+            <linearGradient id="c4-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7EBD6"/><stop offset="100%" stop-color="#E7D1B2"/></linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c4-bg)"/>
+          <!-- Rayos cálidos entrando por el arco -->
+          <polygon points="320,30 160,240 480,240" fill="#FFF3C4" fill-opacity="0.5"/>
+          <!-- Puerta arqueada mediterránea -->
+          <path d="M242 222 L242 98 A78 78 0 0 1 398 98 L398 222 Z" fill="#FCF8F0" stroke="#B56B50" stroke-width="8"/>
+          <path d="M254 222 L254 100 A66 66 0 0 1 386 100 L386 222 Z" fill="#EDE1CD"/>
+          <!-- Pasillo luminoso -->
+          <polygon points="274,222 366,222 346,120 294,120" fill="#FAF0DA"/>
+          <!-- Ventana al fondo -->
+          <rect x="305" y="100" width="30" height="36" rx="14" fill="#9BC3D4"/>
+          <!-- Balde de terracota con romero y cáscaras de naranja -->
+          <g transform="translate(212,188)">
+            <polygon points="-24,-18 24,-18 18,28 -18,28" fill="#B56B50" stroke="#7A422D" stroke-width="1.4"/>
+            <ellipse cx="0" cy="-18" rx="24" ry="6" fill="#7D4331"/>
+            <path d="M-8 -18 L-16 -48 M0 -18 L-4 -54 M8 -18 L14 -44" stroke="#4F6E51" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="-12" cy="-28" r="6" fill="#E39036"/>
+            <circle cx="8" cy="-24" r="5" fill="#EBA64E"/>
+          </g>
+          <!-- Escoba artesanal -->
+          <g transform="translate(436,126) rotate(12)">
+            <line x1="0" y1="-64" x2="0" y2="54" stroke="#7D5A3B" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="-10,48 10,48 22,94 -22,94" fill="#C9A86A" stroke="#8F7039" stroke-width="1"/>
+          </g>
+          <!-- Hojas de laurel entrando en el umbral -->
+          <g fill="#6E8F72">
+            <ellipse cx="290" cy="182" rx="9" ry="4" transform="rotate(-24 290 182)"/>
+            <ellipse cx="348" cy="166" rx="10" ry="4" transform="rotate(18 348 166)"/>
+            <ellipse cx="322" cy="142" rx="8" ry="3.5" transform="rotate(-40 322 142)"/>
+          </g>
+          <text x="320" y="232" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" letter-spacing="3" fill="#6E3B28" font-weight="600">☼  UMBRAL · RIEGO · ARMONÍA  ☼</text>
+        </svg>`,
+
+        cap5: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina V: La Llave de Laurel y Menta">
+          <defs>
+            <linearGradient id="c5-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#EBF2EC"/><stop offset="100%" stop-color="#DCE7DD"/></linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c5-bg)"/>
+          <!-- Cuaderno abierto -->
+          <g transform="translate(320,122)">
+            <rect x="-152" y="-76" width="150" height="152" rx="8" fill="#FCF9F2" stroke="#B79753" stroke-width="1.6"/>
+            <rect x="2" y="-76" width="150" height="152" rx="8" fill="#FCF9F2" stroke="#B79753" stroke-width="1.6"/>
+            <path d="M-130 -44 H-24 M-130 -20 H-24 M-130 4 H-24 M-130 28 H-24 M26 -44 H130 M26 -20 H130 M26 4 H130 M26 28 H130" stroke="#C8A252" stroke-opacity="0.4" stroke-width="1.2"/>
+          </g>
+          <!-- Llave antigua de bronce cruzada -->
+          <g transform="translate(248,120) rotate(-32)">
+            <circle cx="-48" cy="0" r="22" fill="none" stroke="#B08633" stroke-width="7"/>
+            <line x1="-26" y1="0" x2="62" y2="0" stroke="#B08633" stroke-width="7" stroke-linecap="round"/>
+            <path d="M40 0 V18 M54 0 V14" stroke="#B08633" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <!-- Brújula minimalista al lado derecho -->
+          <g transform="translate(402,118)">
+            <circle cx="0" cy="0" r="38" fill="#16263B" stroke="#C8A252" stroke-width="2.6"/>
+            <circle cx="0" cy="0" r="30" fill="none" stroke="#E5C878" stroke-dasharray="2 4"/>
+            <polygon points="0,-24 6,0 0,6 -6,0" fill="#E5C878"/>
+            <polygon points="0,24 6,0 0,-6 -6,0" fill="#7A917E"/>
+            <text x="0" y="-12" text-anchor="middle" font-size="8" fill="#F7F2E8" font-weight="700">N</text>
+          </g>
+          <!-- Hojas frescas de menta y laurel -->
+          <g fill="#4E855F">
+            <ellipse cx="146" cy="146" rx="20" ry="9" transform="rotate(-38 146 146)"/>
+            <ellipse cx="164" cy="176" rx="18" ry="8" transform="rotate(24 164 176)"/>
+            <ellipse cx="496" cy="82" rx="18" ry="8" transform="rotate(-30 496 82)"/>
+            <ellipse cx="508" cy="110" rx="20" ry="8" transform="rotate(26 508 110)"/>
+          </g>
+          <!-- Espiral de cáscara de naranja -->
+          <path d="M518 164 C500 156, 496 184, 518 188 C536 190, 540 160, 520 150" fill="none" stroke="#E08B2F" stroke-width="6" stroke-linecap="round"/>
+          <text x="320" y="228" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" letter-spacing="3" fill="#2A4633" font-weight="600">✦  MENTA · LAUREL · ENFOQUE  ✦</text>
+        </svg>`,
+
+        cap6: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina VI: El Círculo de las Manzanillas">
+          <defs>
+            <linearGradient id="c6-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F6F2EA"/><stop offset="100%" stop-color="#E4EDF0"/></linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c6-bg)"/>
+          <!-- Corona circular protectora -->
+          <circle cx="320" cy="116" r="88" fill="#FCF9F2" stroke="#C8A252" stroke-width="1.6"/>
+          <circle cx="320" cy="116" r="78" fill="none" stroke="#7A917E" stroke-width="2" stroke-dasharray="4 4"/>
+          <!-- Árbol familiar estilizado y ondas -->
+          <path d="M320 150 L320 96 M320 120 L292 92 M320 112 L348 86 M320 130 L282 114 M320 128 L358 112" stroke="#6E5238" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="320" cy="78" r="24" fill="#88A48A" opacity="0.72"/>
+          <circle cx="294" cy="96" r="18" fill="#9BB39C" opacity="0.78"/>
+          <circle cx="348" cy="94" r="19" fill="#7D9981" opacity="0.72"/>
+          <!-- Raíces fundidas con agua cristalina -->
+          <path d="M276 152 Q320 144 364 152" fill="none" stroke="#5A8EA6" stroke-width="2.2"/>
+          <path d="M286 164 Q320 156 354 164" fill="none" stroke="#85B1C4" stroke-width="1.8"/>
+          <!-- Flores de manzanilla alrededor -->
+          ${Array.from({ length: 12 }, (_, i) => {
+            const ang = (i * 30) * Math.PI / 180;
+            const x = 320 + Math.cos(ang) * 86;
+            const y = 116 + Math.sin(ang) * 86;
+            return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#FFFDF6" stroke="#D5C8AC" stroke-width="0.6"/>
+                    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="#E3B13C"/>`;
+          }).join('')}
+          <text x="320" y="230" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" letter-spacing="3" fill="#3D524A" font-weight="600">❀  UNIÓN · LINAJE · TERNURA  ❀</text>
+        </svg>`,
+
+        cap7: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina VII: El Roble Dorado y las Tres Monedas">
+          <defs>
+            <linearGradient id="c7-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F2ECE0"/><stop offset="100%" stop-color="#DFD3BA"/></linearGradient>
+          </defs>
+          <rect width="640" height="240" fill="url(#c7-bg)"/>
+          <!-- Raíces doradas sólidas abrazando el cuenco -->
+          <g fill="none" stroke="#B08633" stroke-width="3.5" stroke-linecap="round">
+            <path d="M236 172 C192 162, 160 120, 140 60"/>
+            <path d="M250 186 C188 188, 148 164, 118 134"/>
+            <path d="M404 172 C448 162, 480 120, 500 60"/>
+            <path d="M390 186 C452 188, 492 164, 522 134"/>
+          </g>
+          <!-- Hojas de laurel en las raíces -->
+          <g fill="#45654B">
+            <ellipse cx="164" cy="96" rx="16" ry="7" transform="rotate(-48 164 96)"/>
+            <ellipse cx="188" cy="128" rx="16" ry="7" transform="rotate(-38 188 128)"/>
+            <ellipse cx="476" cy="96" rx="16" ry="7" transform="rotate(48 476 96)"/>
+            <ellipse cx="452" cy="128" rx="16" ry="7" transform="rotate(38 452 128)"/>
+          </g>
+          <!-- Cuenco oscuro de piedra con agua clara y 3 monedas doradas -->
+          <path d="M232 136 Q320 116 408 136 L386 196 Q320 218 254 196 Z" fill="#252C2F" stroke="#C8A252" stroke-width="1.8"/>
+          <ellipse cx="320" cy="136" rx="88" ry="22" fill="#354A52" stroke="#C8A252" stroke-width="1"/>
+          <circle cx="294" cy="140" r="11" fill="#E6BE5E" stroke="#9A7222" stroke-width="1.8"/>
+          <circle cx="324" cy="132" r="11" fill="#F0CF7A" stroke="#9A7222" stroke-width="1.8"/>
+          <circle cx="348" cy="143" r="11" fill="#E6BE5E" stroke="#9A7222" stroke-width="1.8"/>
+          <text x="320" y="230" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="13" letter-spacing="3" fill="#47381D" font-weight="600">✧  RAÍCES · LAUREL · ESTABILIDAD  ✧</text>
+        </svg>`,
+
+        cap8: `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block" role="img" aria-label="Lámina VIII: Díptico de Navidad y Año Nuevo">
+          <!-- Panel izquierdo: Soltar 2026 -->
+          <rect x="0" y="0" width="320" height="240" fill="#172436"/>
+          <path d="M160 32 a34 34 0 1 0 32 48 a26 26 0 1 1 -32 -48 Z" fill="#D5DEE6"/>
+          <circle cx="160" cy="154" r="46" fill="#2C3F56" stroke="#C6D4E0" stroke-width="2"/>
+          <ellipse cx="160" cy="154" rx="38" ry="12" fill="#121D2B"/>
+          <!-- Reloj de arena estilizado -->
+          <path d="M236 52 H268 L252 80 L268 108 H236 L252 80 Z" fill="none" stroke="#C8A252" stroke-width="2"/>
+          <polygon points="242,106 262,106 252,92" fill="#C8A252"/>
+          <text x="160" y="220" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="14" letter-spacing="2" fill="#DCE4EC">SOLTAR EL 2026</text>
+
+          <!-- Línea divisoria dorada -->
+          <line x1="320" y1="0" x2="320" y2="240" stroke="#C8A252" stroke-width="2.5"/>
+
+          <!-- Panel derecho: Florecer en el 2027 -->
+          <rect x="320" y="0" width="320" height="240" fill="#F8EFE0"/>
+          <!-- Estrella de 8 puntas -->
+          <g transform="translate(480,58)" fill="#C8A252">
+            <path d="M0 -30 L6 -6 L30 0 L6 6 L0 30 L-6 6 L-30 0 L-6 -6 Z"/>
+          </g>
+          <!-- Copa / cuenco cristalino con mandarina, canela y laurel -->
+          <circle cx="480" cy="154" r="46" fill="#FFFDF8" stroke="#C8A252" stroke-width="2"/>
+          <circle cx="480" cy="154" r="36" fill="#F6D585" fill-opacity="0.5"/>
+          <circle cx="468" cy="150" r="14" fill="#EB8B34" stroke="#C96818"/>
+          <path d="M468 136 V164 M454 150 H482" stroke="#FFE7C4" stroke-width="1"/>
+          <rect x="486" y="140" width="32" height="7" rx="3" fill="#7D4322" transform="rotate(34 502 143)"/>
+          <ellipse cx="456" cy="168" rx="14" ry="6" fill="#5D8060" transform="rotate(-20 456 168)"/>
+          <text x="480" y="220" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="14" letter-spacing="2" fill="#6F4C16" font-weight="600">FLORECER EN 2027</text>
+        </svg>`
+      };
+      return plates[chapterKey] || plates.cap1;
+    },
+
+    // Rueda Zodiacal Interactiva 2027 (12 cuñas seleccionables)
+    zodiacWheel(activeSignId) {
+      const cx = 220, cy = 220;
+      const wedges = ZODIAC_DATA.map((z, i) => {
+        const startDeg = i * 30 - 90;
+        const endDeg = startDeg + 30;
+        const midDeg = startDeg + 15;
+        const sRad = startDeg * Math.PI / 180;
+        const eRad = endDeg * Math.PI / 180;
+        const mRad = midDeg * Math.PI / 180;
+        const rOut = 200, rIn = 112;
+
+        const x1 = cx + rOut * Math.cos(sRad), y1 = cy + rOut * Math.sin(sRad);
+        const x2 = cx + rOut * Math.cos(eRad), y2 = cy + rOut * Math.sin(eRad);
+        const x3 = cx + rIn * Math.cos(eRad), y3 = cy + rIn * Math.sin(eRad);
+        const x4 = cx + rIn * Math.cos(sRad), y4 = cy + rIn * Math.sin(sRad);
+
+        const gx = cx + 162 * Math.cos(mRad);
+        const gy = cy + 162 * Math.sin(mRad);
+        const lx = cx + 132 * Math.cos(mRad);
+        const ly = cy + 132 * Math.sin(mRad);
+        const isActive = z.id === activeSignId;
+
+        return `
+        <g class="zodiac-wedge ${isActive ? 'active-sign' : ''}" data-sign="${z.id}" role="button" tabindex="0" aria-label="Ver baño de ${z.name}">
+          <path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z"
+                fill="${isActive ? z.bgAccent : (i % 2 === 0 ? '#182A42' : '#1E334E')}" stroke="#C8A252" stroke-opacity="0.55" stroke-width="1"/>
+          <text x="${gx.toFixed(1)}" y="${(gy + 6).toFixed(1)}" text-anchor="middle" fill="${isActive ? '#FFFFFF' : '#F3D999'}" font-size="22" font-family="Georgia, serif">${z.glyph}</text>
+          <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" fill="${isActive ? '#FFF7E0' : '#B7C4D3'}" font-size="8.2" font-weight="600" letter-spacing="0.4">${z.name.toUpperCase().slice(0, 6)}</text>
+        </g>`;
+      }).join('');
+
+      return `
+      <svg viewBox="0 0 440 440" class="w-full max-w-[420px] mx-auto h-auto block select-none" role="img" aria-label="Rueda Celeste Interactiva 2027">
+        <defs>
+          <radialGradient id="zw-core" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#294468"/>
+            <stop offset="100%" stop-color="#0E1826"/>
+          </radialGradient>
+        </defs>
+        <circle cx="220" cy="220" r="212" fill="none" stroke="#C8A252" stroke-opacity="0.4" stroke-dasharray="3 4"/>
+        ${wedges}
+        <!-- Núcleo central Año 11/2 y Cabra de Fuego -->
+        <circle cx="220" cy="220" r="106" fill="url(#zw-core)" stroke="#C8A252" stroke-width="2"/>
+        <circle cx="220" cy="220" r="95" fill="none" stroke="#C8A252" stroke-opacity="0.35" stroke-dasharray="2 3"/>
+        <!-- Llama cálida (Fuego Yin 2027) -->
+        <path d="M220 148 C236 168, 240 184, 228 196 C224 200, 216 200, 212 196 C200 184, 204 168, 220 148 Z" fill="#E3974A" opacity="0.88"/>
+        <path d="M220 162 C228 174, 230 184, 224 191 C222 193, 218 193, 216 191 C210 184, 212 174, 220 162 Z" fill="#FFF0B8"/>
+        <text x="220" y="226" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="34" font-weight="700" fill="#F3D999">2027</text>
+        <text x="220" y="247" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" letter-spacing="2.4" fill="#DCE5EE" font-weight="600">AÑO 11 / 2</text>
+        <text x="220" y="266" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="13" fill="#E8C287">Cabra de Fuego</text>
+      </svg>`;
+    },
+
+    // Ilustración tipo carta botánica-tarot individual para cada uno de los 12 signos
+    zodiacCard(z) {
+      const motifs = {
+        aries: `<path d="M110 112 C94 94, 70 98, 72 118 C74 134, 98 134, 110 118 C122 134, 146 134, 148 118 C150 98, 126 94, 110 112 Z" fill="none" stroke="${z.ink}" stroke-width="3.2"/><path d="M110 118 V152" stroke="${z.ink}" stroke-width="3" stroke-linecap="round"/><path d="M110 64 C118 76, 120 88, 110 92 C100 88, 102 76, 110 64 Z" fill="#F5B45D"/>`,
+        tauro: `<path d="M74 88 C74 114, 146 114, 146 88" fill="none" stroke="${z.ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="110" cy="126" r="26" fill="none" stroke="${z.ink}" stroke-width="2.8"/><circle cx="110" cy="126" r="10" fill="#E8A5B0" opacity="0.8"/>`,
+        geminis: `<path d="M74 104 Q92 84 110 104 Q128 84 146 104" fill="none" stroke="${z.ink}" stroke-width="2.6"/><path d="M84 138 Q110 110 136 138" fill="none" stroke="#9EC4E6" stroke-width="2.4"/><circle cx="92" cy="118" r="5" fill="${z.ink}"/><circle cx="128" cy="118" r="5" fill="${z.ink}"/>`,
+        cancer: `<path d="M110 74 a34 34 0 1 0 32 46 a26 26 0 1 1 -32 -46 Z" fill="#F5F7FA" opacity="0.92"/><circle cx="92" cy="138" r="6" fill="${z.ink}"/><path d="M74 156 Q110 144 146 156" fill="none" stroke="#B7D7E8" stroke-width="2"/>`,
+        leo: `<circle cx="110" cy="112" r="32" fill="#F6C85F" opacity="0.25"/><circle cx="110" cy="112" r="20" fill="none" stroke="${z.ink}" stroke-width="3"/><circle cx="110" cy="112" r="9" fill="#16263B" stroke="#F6C85F" stroke-width="2"/><path d="M110 70 V84 M110 140 V154 M68 112 H82 M138 112 H152 M80 82 L90 92 M130 132 L140 142 M140 82 L130 92 M90 132 L80 142" stroke="${z.ink}" stroke-width="2" stroke-linecap="round"/>`,
+        virgo: `<path d="M110 158 V74" stroke="${z.ink}" stroke-width="2.4"/><ellipse cx="96" cy="96" rx="12" ry="5" fill="#B6CB9E" transform="rotate(-35 96 96)"/><ellipse cx="124" cy="96" rx="12" ry="5" fill="#B6CB9E" transform="rotate(35 124 96)"/><ellipse cx="94" cy="120" rx="13" ry="5" fill="#D5BA7C" transform="rotate(-32 94 120)"/><ellipse cx="126" cy="120" rx="13" ry="5" fill="#D5BA7C" transform="rotate(32 126 120)"/>`,
+        libra: `<path d="M76 112 H144 M110 80 V146 M86 146 H134" stroke="${z.ink}" stroke-width="2.6" stroke-linecap="round"/><path d="M76 112 L68 130 H88 Z M144 112 L132 130 H152 Z" fill="none" stroke="${z.ink}" stroke-width="2"/><circle cx="78" cy="130" r="4" fill="#F2B8C2"/><circle cx="142" cy="130" r="4" fill="#F2B8C2"/>`,
+        escorpio: `<path d="M110 82 C126 102, 130 120, 110 138 C90 120, 94 102, 110 82 Z" fill="#C94A62" opacity="0.88"/><path d="M110 82 C110 100, 110 122, 110 138" stroke="#F7D87C" stroke-width="1.2"/><circle cx="110" cy="148" r="7" fill="none" stroke="${z.ink}" stroke-width="2"/>`,
+        sagitario: `<line x1="74" y1="150" x2="146" y2="78" stroke="${z.ink}" stroke-width="3" stroke-linecap="round"/><polyline points="122,78 146,78 146,102" fill="none" stroke="${z.ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><line x1="94" y1="112" x2="122" y2="140" stroke="${z.ink}" stroke-width="2.6" stroke-linecap="round"/>`,
+        capricornio: `<polygon points="62,150 110,82 158,150" fill="none" stroke="${z.ink}" stroke-width="2.6"/><polygon points="88,150 130,96 168,150" fill="${z.ink}" fill-opacity="0.16"/><path d="M110 82 L100 96 L110 92 L120 96 Z" fill="#F5F5EE"/>`,
+        acuario: `<path d="M72 98 Q90 86 110 98 T148 98 M72 120 Q90 108 110 120 T148 120 M72 142 Q90 130 110 142 T148 142" fill="none" stroke="${z.ink}" stroke-width="2.6" stroke-linecap="round"/><circle cx="110" cy="76" r="6" fill="#F3D999"/>`,
+        piscis: `<path d="M76 112 C94 86, 118 86, 126 112 C118 138, 94 138, 76 112 Z" fill="none" stroke="${z.ink}" stroke-width="2.2"/><path d="M144 112 C126 86, 102 86, 94 112 C102 138, 126 138, 144 112 Z" fill="none" stroke="#DFC9F5" stroke-width="2.2"/><circle cx="110" cy="112" r="6" fill="#F3D999"/>`
+      };
+      return `
+      <svg viewBox="0 0 220 220" class="w-full max-w-[210px] mx-auto h-auto block rounded-2xl shadow-md" role="img" aria-label="Carta botánica de ${z.name} 2027">
+        <rect width="220" height="220" rx="16" fill="${z.cardBg}"/>
+        <rect x="9" y="9" width="202" height="202" rx="12" fill="none" stroke="${z.ink}" stroke-opacity="0.55" stroke-width="1.2"/>
+        <circle cx="110" cy="112" r="64" fill="none" stroke="${z.ink}" stroke-opacity="0.25" stroke-dasharray="3 4"/>
+        <!-- Estrellas constelación -->
+        <circle cx="42" cy="48" r="1.8" fill="${z.ink}" opacity="0.7"/>
+        <circle cx="176" cy="54" r="1.6" fill="${z.ink}" opacity="0.7"/>
+        <circle cx="182" cy="168" r="1.8" fill="${z.ink}" opacity="0.65"/>
+        <circle cx="38" cy="164" r="1.6" fill="${z.ink}" opacity="0.65"/>
+        <text x="110" y="39" text-anchor="middle" fill="${z.ink}" font-family="Georgia, serif" font-size="22">${z.glyph}</text>
+        ${motifs[z.id] || ''}
+        <text x="110" y="182" text-anchor="middle" fill="${z.ink}" font-family="Cormorant Garamond, serif" font-size="18" font-weight="700" letter-spacing="2">${z.name.toUpperCase()}</text>
+        <text x="110" y="198" text-anchor="middle" fill="${z.ink}" opacity="0.78" font-family="Inter, sans-serif" font-size="9" letter-spacing="1.8">${z.element.toUpperCase()} · 2027</text>
+      </svg>`;
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // 3. BASE DE DATOS COMPLETA DEL LIBRO (33 RITUALES + 27 PLANTAS + CALENDARIO)
+  // -------------------------------------------------------------------------
+  const CHAPTERS = [
+    { id: 'portada', num: '✦', title: 'Portada y Prólogo', subtitle: 'Inicio y dedicatoria' },
+    { id: 'cap1', num: 'I', title: 'Fundamentos y Seguridad', subtitle: 'Amargos, dulces y lunas' },
+    { id: 'cap2', num: 'II', title: 'Limpieza y Descarga', subtitle: '3 baños amargos' },
+    { id: 'cap3', num: 'III', title: 'Amor y Amor Propio', subtitle: '3 baños dulces' },
+    { id: 'cap4', num: 'IV', title: 'Baños para el Hogar', subtitle: '3 riegos y mudanzas' },
+    { id: 'cap5', num: 'V', title: 'Trabajo y Estudios', subtitle: '3 baños de enfoque' },
+    { id: 'cap6', num: 'VI', title: 'Familia y Unión', subtitle: '3 baños pacificadores' },
+    { id: 'cap7', num: 'VII', title: 'Continuidad Laboral', subtitle: '3 baños de estabilidad' },
+    { id: 'cap8', num: 'VIII', title: 'Navidad y Año Nuevo', subtitle: 'Tríada 2026–2027' },
+    { id: 'cap9', num: 'IX', title: 'Horóscopo Ritual 2027', subtitle: '12 baños zodiacales' },
+    { id: 'apendices', num: 'A–C', title: 'Herbario y Apéndices', subtitle: '27 plantas · Calendario' }
+  ];
+
+  // Los 21 rituales temáticos (Capítulos II–VIII)
+  const RITUALS = [
+    // CAPÍTULO II: LIMPIEZA
+    {
+      id: '2.1', chapter: 'cap2', code: '2.1', title: 'Baño de Descarga Profunda «Corte y Renovación»',
+      type: 'amargo', typeLabel: 'Amargo / Descarga fuerte',
+      timing: 'Martes o sábado, luna menguante, al caer la noche.',
+      temp: 'Tibia', frequency: 'Máximo 1 vez cada 15–30 días',
+      ingredients: [
+        '2 litros de agua filtrada',
+        '1 puñado pequeño de hojas de romero fresco (o 2 cdas seco)',
+        '1 ramita mediana de ruda fresca (evitar en embarazo/lactancia)',
+        '1 puñado de hojas de albahaca morada (o verde)',
+        '2 cucharadas soperas rasas de sal marina gruesa'
+      ],
+      steps: [
+        'Hierve los 2 litros de agua en la olla dedicada.',
+        'Al romper el hervor, baja el fuego al mínimo y agrega el romero; cocina 5 minutos tapado.',
+        'Apaga el fuego, añade la albahaca morada y la ruda, tapa y deja reposar 15 minutos.',
+        'Cuela con malla fina hacia la jarra y disuelve la sal marina revolviendo en sentido antihorario.'
+      ],
+      decree: 'Con la fuerza limpia del agua y la sabiduría de estas plantas, corto, disuelvo y libero todo cansancio, tensión o energía ajena que no me pertenece. Lo que no suma a mi paz regresa transformado a la tierra. Quedo ligero, claro y protegido. Así es.',
+      tips: [
+        'Recoge los restos vegetales colados en una bolsita de papel para devolverlos luego al jardín (si no llevan exceso de sal).',
+        'No apliques esta agua en la cara ni sobre heridas abiertas o piel recién rasurada.',
+        'Si sientes la piel tirante por la sal, enjuaga 5 segundos con agua tibia limpia y usa crema hidratante neutra. Al día siguiente, complementa con un baño dulce.'
+      ],
+      caution: 'Prohibida la ruda durante embarazo o lactancia.'
+    },
+    {
+      id: '2.2', chapter: 'cap2', code: '2.2', title: 'Baño de Limpieza Suave «Manto de Luz Blanca»',
+      type: 'amargo', typeLabel: 'Limpieza serena (piel sensible)',
+      timing: 'Lunes o jueves, al terminar una semana intensa.',
+      temp: 'Tibia-cálida', frequency: '1 vez por semana',
+      ingredients: [
+        '2 litros de agua',
+        '5 hojas frescas de eucalipto (o 1 cda seca)',
+        '2 cucharadas de flores secas de lavanda',
+        '2 cucharadas de flores de manzanilla',
+        '1 cucharada rasa de bicarbonato de sodio'
+      ],
+      steps: [
+        'Hierve el agua y añade las hojas de eucalipto durante 4 minutos con la olla tapada.',
+        'Retira del fuego, agrega la lavanda y la manzanilla; tapa y reposa 12 minutos.',
+        'Cuela el preparado y disuelve suavemente el bicarbonato de sodio.'
+      ],
+      decree: 'Respiro calma, exhalo prisa. Esta agua serena limpia mis pensamientos y restaura el ritmo natural de mi energía. Vuelvo a mí en paz y claridad.',
+      tips: [
+        'Perfecto cuando la ruda o la sal marina resultan demasiado fuertes o tienes piel seca.',
+        'Ideal antes de dormir: ventila el baño ligeramente al salir y bebe un vaso de agua natural tibia.',
+        'Sustituto: si no encuentras eucalipto fresco, utiliza romero muy suave o salvia blanca en poca cantidad.'
+      ]
+    },
+    {
+      id: '2.3', chapter: 'cap2', code: '2.3', title: 'Baño Despojo del Aura y Cansancio Pesado',
+      type: 'amargo', typeLabel: 'Amargo / Desbloqueo',
+      timing: 'Miércoles o sábado por la noche (evitar el sol por el limón).',
+      temp: 'Tibia', frequency: 'Ante estancamiento o 1 vez al mes',
+      ingredients: [
+        '2 litros de agua',
+        'Cáscara limpia de 1 limón (sin exceso de parte blanca amarga)',
+        '5 hojas de laurel',
+        '1 puñado pequeño de altamisa (artemisa) o salvia culinaria',
+        '2 cucharadas soperas de vinagre de manzana orgánico'
+      ],
+      steps: [
+        'Coloca el agua fría con las hojas de laurel y la cáscara de limón; hierve a fuego bajo 8 minutos.',
+        'Apaga, añade la altamisa o salvia y deja reposar tapado 15 minutos.',
+        'Cuela, entibia y agrega las 2 cucharadas de vinagre de manzana al final.'
+      ],
+      decree: 'Suelto la densidad de los días difíciles y las palabras que ya no me sirven. Abro espacio para el descanso, la lucidez y las buenas noticias. Camino liviano.',
+      tips: [
+        'Duerme con sábanas limpias esa misma noche para multiplicar el efecto renovador.',
+        'No te expongas al sol directo durante las siguientes 12 horas por fotosensibilidad.'
+      ],
+      caution: 'No usar sobre eczema activo, cortes ni quemaduras solares.'
+    },
+
+    // CAPÍTULO III: AMOR
+    {
+      id: '3.1', chapter: 'cap3', code: '3.1', title: 'Baño de Amor Propio y Sanación del Corazón',
+      type: 'dulce', typeLabel: 'Dulce / Sanador',
+      timing: 'Viernes o luna llena.',
+      temp: 'Tibia agradable', frequency: 'Cada 15 días o tras una etapa triste',
+      ingredients: [
+        '2 litros de agua filtrada',
+        'Pétalos limpios de 2 rosas rosadas (sin pesticidas)',
+        '2 cucharadas de flores de manzanilla',
+        '1 cucharada de flores de lavanda',
+        '1 cucharada sopera de miel pura (o sirope de agave)',
+        'Opcional: 1 cuarzo rosa lavado (solo junto al exterior de la jarra)'
+      ],
+      steps: [
+        'Hierve el agua, apaga el fuego y añade la manzanilla y la lavanda. Tapa 10 minutos.',
+        'Agrega los pétalos de rosa rosada y deja reposar otros 8 minutos.',
+        'Cuela conservando algunos pétalos limpios aparte y disuelve la miel. Retira cualquier cristal antes de verter.'
+      ],
+      decree: 'Me reconozco, me perdono y me abrazo con ternura. Mi corazón sana en paz y aprende a recibir el afecto que merece. Soy hogar seguro para mí mismo.',
+      tips: [
+        'Lava muy bien los pétalos con agua corriente para retirar residuos de jardinería.',
+        'Viste ropa cómoda clara o rosada y escribe tres cualidades propias que agradeces hoy.',
+        'Sustituto: flores de caléndula o hibisco suave si no consigues rosas orgánicas.'
+      ]
+    },
+    {
+      id: '3.2', chapter: 'cap3', code: '3.2', title: 'Baño Dulce para Atraer el Amor Verdadero y Recíproco',
+      type: 'dulce', typeLabel: 'Dulce / Atracción luminosa',
+      timing: 'Viernes en luna nueva o cuarto creciente.',
+      temp: 'Tibia', frequency: '1 vez al mes durante 3 meses',
+      ingredients: [
+        '2 litros de agua',
+        'Pétalos de 2 rosas rojas (lavados y sin pesticidas)',
+        '1 rama de canela partida en dos',
+        '2 piezas de anís estrellado',
+        '1 cucharada de flor de azahar o jazmín seco (o ralladura fina de 1/4 naranja)',
+        '1 cucharada de miel pura'
+      ],
+      steps: [
+        'Hierve a fuego bajo el agua con la canela y el anís estrellado durante 8 minutos (decocción).',
+        'Apaga, añade la flor de azahar (o jazmín) y los pétalos de rosa roja; tapa 15 minutos.',
+        'Cuela muy bien y añade la miel disolviéndola en sentido horario.'
+      ],
+      decree: 'Abro mi camino a un amor honesto, recíproco, tierno y consciente. Que llegue a mi vida quien camine a mi ritmo, en respeto, alegría y libertad. Yo también ofrezco lo mejor de mí.',
+      tips: [
+        'Hazlo después de un baño de limpieza previo si vienes cerrando una relación anterior.',
+        'Seca suavemente con toques ligeros y utiliza agua de rosas o aroma floral suave.'
+      ],
+      caution: 'La canela puede enrojecer pieles muy sensibles: usa máximo 1 rama por 2 litros y haz prueba previa.'
+    },
+    {
+      id: '3.3', chapter: 'cap3', code: '3.3', title: 'Baño de Renovación y Ternura en Pareja',
+      type: 'dulce', typeLabel: 'Dulce / Armonía vincular',
+      timing: 'Viernes por la tarde/noche o antes de un aniversario.',
+      temp: 'Tibia', frequency: 'Cuando deseen reavivar la calidez',
+      ingredients: [
+        '2 litros de agua (por persona)',
+        '1 cucharada de verbena o toronjil (melisa)',
+        '1 cucharada de albahaca dulce fresca',
+        '1 cucharada de flores secas de hibisco (o 3 fresas coladas)',
+        '1 cucharadita de esencia natural de vainilla (o 1/2 vaina hervida)',
+        '1/2 taza de leche de coco o agua de avena'
+      ],
+      steps: [
+        'Prepara una infusión con el agua, la verbena, la albahaca dulce y la vaina de vainilla si es natural. Reposa 12 minutos.',
+        'Agrega el hibisco para dar un tono rosado luminoso (5 minutos más) y cuela con esmero.',
+        'Incorpora la leche de coco o avena y mezcla suavemente hasta templar.'
+      ],
+      decree: 'Que la dulzura, la paciencia y la palabra amable florezcan en nuestro vínculo. Renovamos nuestra alegría, nuestro respeto y el deseo de cuidarnos cada día.',
+      tips: [
+        'Usa tapete antideslizante y enjuaga la ducha al terminar: la leche de coco o avena deja el piso resbaladizo.',
+        'Si tienes piel grasa en la espalda, prefiere agua de avena y da un enjuague rápido tras 3 minutos.'
+      ]
+    },
+
+    // CAPÍTULO IV: HOGAR
+    {
+      id: '4.1', chapter: 'cap4', code: '4.1', title: 'Riego de Limpieza Profunda «Hogar en Paz»',
+      type: 'hogar', typeLabel: 'Limpieza de espacios (de adentro hacia afuera)',
+      timing: 'Martes, sábado o luna menguante por la mañana.',
+      temp: 'Tibia', frequency: '1 vez al mes o tras visitas tensas',
+      ingredients: [
+        '4 litros de agua tibia (en balde limpio)',
+        '1/2 taza de vinagre blanco (o de limpieza)',
+        '1 puñado grande de romero fresco',
+        'Cáscara de 2 naranjas o 2 limones',
+        '1 ramita de salvia o ruda (con mascotas: sustituir por 2 cdas de manzanilla)'
+      ],
+      steps: [
+        'Hierve el romero, las cáscaras cítricas y la salvia en 1 litro de agua durante 10 minutos.',
+        'Cuela y vierte esa infusión en el balde con los 3 litros de agua restante y el vinagre blanco.',
+        'Barre primero físicamente la casa, abre todas las ventanas y trapea bien escurrido DESDE el fondo HACIA la puerta principal.'
+      ],
+      decree: 'Todo malentendido, pesadez o cansancio se disuelve y sale por esta puerta. Solo permanece en este techo aquello que nutre la salud, el respeto y la tranquilidad.',
+      tips: [
+        'En pisos de madera o laminados, usa el paño muy bien escurrido, sin dejar charcos.',
+        'Desecha el agua usada en el inodoro o desagüe exterior, nunca sobre tus plantas (el vinagre daña las raíces).'
+      ],
+      caution: 'No usar vinagre en mármol, granito natural ni piedra caliza (usa 1 cda de jabón neutro biodegradable).'
+    },
+    {
+      id: '4.2', chapter: 'cap4', code: '4.2', title: 'Riego de Bendición y Protección «Umbral Sagrado»',
+      type: 'hogar', typeLabel: 'Dulce / Prosperidad del hogar (de afuera hacia adentro)',
+      timing: 'Jueves o domingo por la mañana (ideal al día siguiente del 4.1).',
+      temp: 'Tibia', frequency: '1 vez al mes o en luna creciente',
+      ingredients: [
+        '4 litros de agua tibia',
+        '2 ramas de canela',
+        '7 hojas de laurel',
+        '5 clavos de olor',
+        '1 puñado de albahaca verde fresca',
+        '1 tapita (5–10 ml) de Agua Florida suave (opcional; omitir cerca de gatos)'
+      ],
+      steps: [
+        'Hierve la canela, el laurel y los clavos en 1 litro de agua durante 10 minutos.',
+        'Apaga, añade la albahaca y reposa 15 minutos tapado.',
+        'Cuela, mezcla en el balde con los 3 litros de agua tibia y agrega el Agua Florida si la utilizas.',
+        'Trapea bien escurrido DESDE la puerta principal HACIA el interior y limpia ambos lados del marco de entrada.'
+      ],
+      decree: 'Esta casa es un santuario de luz, salud y abundancia. Quien cruce este umbral traiga paz y encuentre alegría. Que nunca falte alimento, unión ni trabajo honrado bajo este techo.',
+      tips: [
+        'Deja secar naturalmente con las ventanas semiabiertas.',
+        'Guarda una hoja de laurel limpia bajo el felpudo o en un cuenco en la cocina para sostener la intención todo el mes.'
+      ]
+    },
+    {
+      id: '4.3', chapter: 'cap4', code: '4.3', title: 'Baño Ambiental para Mudanzas o Estrenos',
+      type: 'hogar', typeLabel: 'Purificación de memorias previas',
+      timing: 'Antes de entrar tus muebles o primeros 3 días tras la mudanza.',
+      temp: 'Tibia', frequency: 'Al estrenar o renovar espacio',
+      ingredients: [
+        '3 litros de agua',
+        'Pétalos de 3 flores blancas (rosas, crisantemos o margaritas)',
+        '1 puñado de eucalipto fresco (con mascotas usar manzanilla)',
+        '2 cucharadas de sal marina (solo para esquinas cerámicas)',
+        '1/4 de taza de agua de rosas sin alcohol'
+      ],
+      steps: [
+        'Hierve suavemente el eucalipto en 1 litro de agua durante 5 minutos.',
+        'Apaga, incorpora los pétalos blancos y deja entibiar tapado 15 minutos.',
+        'Cuela, mezcla con el resto del agua tibia, disuelve la sal y suma el agua de rosas.',
+        'Limpia suavemente las cuatro esquinas de cada estancia y el alféizar de las ventanas.'
+      ],
+      decree: 'Agradezco a quienes vivieron aquí y libero sus historias en paz. Desde hoy este espacio despierta a mi propia historia, llena de salud, creatividad y buenos comienzos.',
+      tips: [
+        'Da tres palmadas suaves en cada esquina vacía para activar la energía estancada.',
+        'Para pisos delicados, prepara la versión sin sal en un atomizador (refrigerada máximo 48 horas).'
+      ]
+    },
+
+    // CAPÍTULO V: TRABAJO Y ESTUDIOS
+    {
+      id: '5.1', chapter: 'cap5', code: '5.1', title: 'Baño «Mente Clara» para Exámenes y Estudios',
+      type: 'dulce', typeLabel: 'Enfoque, memoria y despeje',
+      timing: 'Miércoles por la mañana o noche previa a un examen/entrega.',
+      temp: 'Tibia a ligeramente fresca', frequency: 'Según demanda académica',
+      ingredients: [
+        '2 litros de agua',
+        '1 puñado de romero fresco (planta clásica de la memoria)',
+        '1 puñado de menta o hierbabuena fresca',
+        'Cáscara de 1/2 limón (solo parte amarilla)',
+        '3 hojas de laurel'
+      ],
+      steps: [
+        'Hierve el agua con el laurel y la cáscara de limón durante 6 minutos.',
+        'Apaga el fuego, agrega el romero y la menta; tapa y reposa 12 minutos.',
+        'Cuela cuidadosamente y deja entibiar hasta una temperatura refrescante y cómoda.'
+      ],
+      decree: 'Mi mente está despejada, serena y atenta. Recuerdo con claridad lo que he aprendido, comprendo con facilidad y expreso mis ideas con seguridad y calma.',
+      tips: [
+        'Evita el contacto con los ojos (la menta arde) y enjuaga hombros/brazos si vas a salir al sol por el limón.',
+        'Acompaña con 20 minutos de orden en tu escritorio y una infusión tibia bebible preparada por separado.'
+      ]
+    },
+    {
+      id: '5.2', chapter: 'cap5', code: '5.2', title: 'Baño «Caminos Abiertos» para Empleo o Entrevistas',
+      type: 'dulce', typeLabel: 'Dulce / Apertura laboral',
+      timing: 'Miércoles o jueves (o víspera de una entrevista).',
+      temp: 'Tibia', frequency: '1 vez por semana en búsqueda laboral',
+      ingredients: [
+        '2 litros de agua',
+        '1 manojito pequeño de perejil fresco',
+        '1 puñado de albahaca verde fresca',
+        '1 rama de canela',
+        'Cáscara de 1/2 naranja dulce',
+        '1 cucharada de miel pura'
+      ],
+      steps: [
+        'Hierve la canela y la cáscara de naranja 8 minutos a fuego lento.',
+        'Apaga, agrega el perejil y la albahaca; tapa y reposa 15 minutos.',
+        'Cuela y disuelve la miel mezclando suavemente en sentido horario.'
+      ],
+      decree: 'Las puertas correctas se abren ante mí con facilidad y justicia. Mi talento es visible, valorado y bien remunerado. Camino hacia un empleo digno, próspero y en armonía.',
+      tips: [
+        'Prepara esa misma noche tu hoja de vida, ropa limpia y documentos: el ritual dialoga con la acción.',
+        'En la entrevista usa tonos neutros o un acento verde oscuro / azul marino para proyectar serenidad.'
+      ]
+    },
+    {
+      id: '5.3', chapter: 'cap5', code: '5.3', title: 'Baño «Imán de Éxito» para Proyectos y Emprendimientos',
+      type: 'dulce', typeLabel: 'Dulce / Expansión y clientes',
+      timing: 'Domingo o jueves en cuarto creciente.',
+      temp: 'Tibia', frequency: 'Cada 15 días en lanzamientos',
+      ingredients: [
+        '2 litros de agua',
+        'Pétalos de 1 flor amarilla (girasol o 2 cdas de caléndula seca)',
+        '2 estrellas de anís',
+        '3 clavos de olor',
+        '1 puñado pequeño de menta fresca',
+        '1 cucharada de miel (opcional: 2 gotas de esencia de naranja diluidas en la miel)'
+      ],
+      steps: [
+        'Hierve el anís estrellado y los clavos en el agua durante 8 minutos.',
+        'Apaga, agrega la caléndula o girasol y la menta; reposa 15 minutos tapado.',
+        'Cuela y disuelve la miel con suavidad.'
+      ],
+      decree: 'Mi creatividad fluye con propósito y orden. Atraigo aliados honestos, clientes felices y oportunidades reales de crecimiento. Lo que emprendo con dedicación prospera en equilibrio.',
+      tips: [
+        'Escribe hasta 3 metas concretas para los próximos 30 días y déjalas bajo tu agenda o teclado.',
+        'Si añadiste esencia de naranja, realiza este baño exclusivamente por la noche.'
+      ]
+    },
+
+    // CAPÍTULO VI: FAMILIA
+    {
+      id: '6.1', chapter: 'cap6', code: '6.1', title: 'Baño de Armonía y Diálogo Familiar',
+      type: 'dulce', typeLabel: 'Dulce / Suave',
+      timing: 'Lunes por la tarde o antes de una reunión familiar.',
+      temp: 'Tibia', frequency: 'Cuando necesiten suavizar el clima',
+      ingredients: [
+        '2 litros de agua',
+        '3 cucharadas de flores de manzanilla',
+        '1 puñado de toronjil (melisa) fresco o 2 cdas seco',
+        '1 puñado pequeño de albahaca dulce',
+        '1 cucharada de flores de lavanda',
+        '1 cucharadita de miel pura (omitir en menores de 2 años)'
+      ],
+      steps: [
+        'Hierve el agua, apaga el fuego y añade todas las plantas juntas.',
+        'Tapa y deja reposar 15 minutos para integrar los aromas serenos.',
+        'Cuela muy bien y añade la cucharadita de miel (si aplica).'
+      ],
+      decree: 'Que entre nosotros reine la escucha antes que la prisa, la comprensión antes que el reproche y la ternura en cada palabra. Nuestra familia se fortalece en respeto y alegría.',
+      tips: [
+        'Versión infantil (mayores de 3 años): solo manzanilla y lavanda bien diluidas y coladas, sin miel ni aceites (consultar pediatra ante alergias).',
+        'Acompaña la tarde con una vela blanca en la mesa y cena sin teléfonos.'
+      ]
+    },
+    {
+      id: '6.2', chapter: 'cap6', code: '6.2', title: 'Baño de Protección del Árbol Familiar y el Linaje',
+      type: 'dulce', typeLabel: 'Protección serena / Equilibrio',
+      timing: 'Sábado o domingo.',
+      temp: 'Tibia', frequency: '1 vez al mes',
+      ingredients: [
+        '2 litros de agua',
+        '1 ramita de romero fresco',
+        '5 hojas de laurel',
+        '1 cucharada de mejorana seca (o fresca)',
+        'Pétalos de 1 rosa o flor blanca',
+        '1 pizca (1/2 cucharadita) de sal marina'
+      ],
+      steps: [
+        'Hierve el romero y el laurel durante 6 minutos a fuego bajo.',
+        'Apaga, añade la mejorana y los pétalos blancos; reposa 12 minutos tapado.',
+        'Cuela y disuelve la pizca de sal marina.'
+      ],
+      decree: 'Honro mis raíces y agradezco la fuerza de quienes me precedieron. Pido salud, claridad y resguardo para cada miembro de mi familia, cerca o lejos. Solo el bien nos alcanza.',
+      tips: [
+        'Muy recomendable cuando un ser querido viaja, inicia un tratamiento o se muda.',
+        'Coloca una fotografía familiar cerca de un vaso de agua fresca que cambiarás cada domingo.'
+      ]
+    },
+    {
+      id: '6.3', chapter: 'cap6', code: '6.3', title: 'Baño para Sanar Tensiones o Reencuentros Difíciles',
+      type: 'dulce', typeLabel: 'Dulce / Pacificador',
+      timing: 'Lunes o viernes antes de conversar un tema pendiente.',
+      temp: 'Tibia', frequency: 'Según necesidad',
+      ingredients: [
+        '2 litros de agua',
+        '2 cucharadas de flores de caléndula (o malva)',
+        'Pétalos de 2 rosas blancas',
+        '1 puñado pequeño de hierbabuena',
+        '1 cucharada de agua de azahar culinaria (sin alcohol fuerte)'
+      ],
+      steps: [
+        'Hierve el agua, apaga y añade la caléndula/malva, la hierbabuena y los pétalos blancos.',
+        'Tapa y reposa 15 minutos.',
+        'Cuela y mezcla el agua de azahar al final.'
+      ],
+      decree: 'Libero el orgullo innecesario y el deseo de tener siempre la razón. Hablo desde la honestidad y escucho desde la paz. Elijo la serenidad para mí y el respeto para quienes amo.',
+      tips: [
+        'Sanar tensiones no significa tolerar faltas de respeto, sino llegar a la charla con mente fría y límites claros.'
+      ],
+      caution: 'Si tienes alergia a las margaritas/asteráceas, sustituye la caléndula por manzanilla suave o solo rosas blancas.'
+    },
+
+    // CAPÍTULO VII: CONTINUIDAD LABORAL
+    {
+      id: '7.1', chapter: 'cap7', code: '7.1', title: 'Baño «Raíces Firmes» para Blindar y Conservar el Empleo',
+      type: 'dulce', typeLabel: 'Estabilidad, protección y arraigo',
+      timing: 'Sábado o jueves por la noche (renovaciones de contrato).',
+      temp: 'Tibia', frequency: '1 vez al mes',
+      ingredients: [
+        '2 litros de agua',
+        '7 hojas enteras de laurel',
+        '1 puñado de perejil fresco',
+        '1 ramita de romero',
+        '1 ramita de hierbabuena',
+        '3 monedas doradas lavadas (se retiran antes de bañarse)'
+      ],
+      steps: [
+        'Hierve el agua con las 7 hojas de laurel y el romero durante 7 minutos.',
+        'Apaga, añade el perejil y la hierbabuena; tapa y reposa 15 minutos.',
+        'Cuela hacia la jarra y sumerge las 3 monedas limpias mientras se entibia.',
+        'Retira las monedas con la mano ANTES de verter el agua sobre tu cuerpo.'
+      ],
+      decree: 'Mi trabajo tiene raíces profundas y firmes. Sostengo mi labor con inteligencia, compromiso y tranquilidad. Ninguna tormenta externa mueve lo que construyo con honradez; mi sustento permanece firme y seguro.',
+      tips: [
+        'Seca las 3 monedas y guárdalas en un bolsillo de tu bolso de trabajo durante un mes; al mes siguiente úsalas para comprar pan o fruta agradeciendo la circulación.',
+        'Complementa evitando rumores de oficina y documentando tus avances por escrito.'
+      ]
+    },
+    {
+      id: '7.2', chapter: 'cap7', code: '7.2', title: 'Baño «Reconocimiento y Ascenso»',
+      type: 'dulce', typeLabel: 'Dulce / Prosperidad y liderazgo',
+      timing: 'Domingo o jueves (o víspera de evaluación de desempeño).',
+      temp: 'Tibia', frequency: '1 vez al mes o cada trimestre',
+      ingredients: [
+        '2 litros de agua',
+        'Pétalos amarillos de 1 girasol (o 2 cdas de caléndula seca)',
+        '1 rama de canela',
+        '1 pizca pequeña (1/4 cdta) de nuez moscada recién rallada',
+        '3 clavos dulces',
+        '1 cucharada de miel pura'
+      ],
+      steps: [
+        'Decocción: hierve la canela, los clavos y la nuez moscada a fuego suave durante 8 minutos.',
+        'Apaga, añade los pétalos amarillos/caléndula y reposa 15 minutos tapado.',
+        'Cuela con malla muy fina y disuelve la miel.'
+      ],
+      decree: 'Mi esfuerzo da frutos visibles. Hablo con firmeza, lidero con justicia y recibo con gratitud las oportunidades de crecimiento, aumento y reconocimiento que merezco.',
+      tips: [
+        'Excelente ritual antes de renegociar tarifas, pedir aumento o asumir un nuevo liderazgo.'
+      ],
+      caution: 'Si eres sensible a especias calientes, sustituye la nuez moscada por cáscara de mandarina (usándola de noche).'
+    },
+    {
+      id: '7.3', chapter: 'cap7', code: '7.3', title: 'Baño «Escudo ante Envidias y Climas Laborales Tensos»',
+      type: 'amargo', typeLabel: 'Limpieza / Escudo protector',
+      timing: 'Martes o sábado al volver tras una jornada difícil.',
+      temp: 'Tibia', frequency: 'Cada 15 días si el ambiente es tenso',
+      ingredients: [
+        '2 litros de agua',
+        '1 cucharada de sal marina gruesa',
+        '5 hojas de eucalipto',
+        '1 limón verde partido en cuatro',
+        '1 ramita de romero',
+        '1 puñado de albahaca morada (o verde)'
+      ],
+      steps: [
+        'Hierve el agua con el limón en cuartos y el eucalipto 6 minutos.',
+        'Apaga, agrega el romero y la albahaca morada; deja reposar 15 minutos tapado.',
+        'Cuela y disuelve la cucharada de sal marina.'
+      ],
+      decree: 'Devuelvo a cada persona lo suyo sin rencor. Mi energía está sellada en paz, enfoque y sabiduría. Nada ni nadie desvía mi progreso ni turba mi tranquilidad.',
+      tips: [
+        'Deja caer el agua especialmente sobre espalda y hombros.',
+        'Cambia tu ropa de trabajo de inmediato y déjala airear antes de lavarla.'
+      ],
+      caution: 'Hacer solo por la noche debido al limón (fotosensibilidad).'
+    },
+
+    // CAPÍTULO VIII: NAVIDAD Y AÑO NUEVO
+    {
+      id: '8.1', chapter: 'cap8', code: '8.1', title: 'Baño de Nochebuena «Luz, Gratitud y Paz en la Mesa»',
+      type: 'dulce', typeLabel: 'Dulce / Navideño y familiar',
+      timing: '23 de diciembre por la noche o 24 antes de la cena.',
+      temp: 'Tibia aromática', frequency: 'Ritual anual de Nochebuena',
+      ingredients: [
+        '2 litros de agua',
+        '1 ramita de pino fresco (bien lavada) o 4 hojas de eucalipto',
+        '1 ramita de romero',
+        '1 rama de canela',
+        '1/2 manzana roja en rodajas finas',
+        'Pétalos de 1 rosa blanca',
+        '1 cucharada de miel pura'
+      ],
+      steps: [
+        'Hierve la canela, la manzana roja y el pino/eucalipto durante 8 minutos a fuego lento.',
+        'Apaga, incorpora el romero y los pétalos blancos; tapa y reposa 15 minutos.',
+        'Cuela con suavidad y disuelve la cucharada de miel.'
+      ],
+      decree: 'Gracias por el pan compartido, por las lecciones de este año y por quienes caminan conmigo. Llevo a mi mesa paz, gratitud y un corazón generoso. Que esta luz acompañe a mi hogar y al mundo entero.',
+      tips: [
+        'Transforma el estrés de las compras y preparativos en verdadera presencia antes de cenar.',
+        'Si eres alérgico a resinas de pino, utiliza únicamente eucalipto suave o manzanilla junto con la manzana y la canela.'
+      ]
+    },
+    {
+      id: '8.2', chapter: 'cap8', code: '8.2', title: 'Baño de Fin de Año «Soltar el 2026»',
+      type: 'amargo', typeLabel: 'Amargo / Cierre de ciclo',
+      timing: '29 o 30 de diciembre por la noche (antes del baño del 31).',
+      temp: 'Tibia', frequency: 'Ritual anual de cierre',
+      ingredients: [
+        '2 litros de agua',
+        '2 cucharadas de sal marina gruesa',
+        '1 ramita de ruda (embarazo/lactancia: usar salvia o albahaca morada)',
+        '5 hojas de eucalipto',
+        'Cáscara limpia de 1 limón',
+        '3 hojas de laurel'
+      ],
+      steps: [
+        'Hierve el agua con las hojas de laurel, el eucalipto y la cáscara de limón durante 8 minutos.',
+        'Apaga el fuego, agrega la ruda (o sustituto) y deja reposar tapado 15 minutos.',
+        'Cuela hacia la jarra y disuelve la sal marina removiendo en sentido antihorario.'
+      ],
+      decree: 'Honro y agradezco todo lo vivido en 2026, lo luminoso y lo difícil. Hoy suelto el peso viejo, los ciclos que ya cumplieron su propósito y las dudas que me detuvieron. Quedo limpio, en paz y listo para recibir el 2027.',
+      tips: [
+        'Antes de entrar, escribe 3 cosas que no deseas llevar al 2027 y rómpelas luego con respeto fuera del agua.',
+        'Cambia sábanas y ventila tu cuarto. No mezcles miel ni canela ese mismo día.'
+      ],
+      caution: 'No te expongas al sol por la cáscara de limón.'
+    },
+    {
+      id: '8.3', chapter: 'cap8', code: '8.3', title: 'Baño de Año Nuevo «Florecer en el 2027»',
+      type: 'dulce', typeLabel: 'Dulce / Abundancia y apertura anual',
+      timing: '31 de diciembre tarde/noche (o mañana del 1 de enero).',
+      temp: 'Tibia', frequency: 'Ritual anual de inicio',
+      ingredients: [
+        '2 litros de agua',
+        'Cáscara limpia de 1 mandarina o 1 naranja dulce',
+        '1 rama de canela',
+        '2 estrellas de anís',
+        '7 hojas de laurel',
+        '1 puñado de albahaca dulce fresca',
+        'Pétalos de 1 flor amarilla o blanca',
+        '1 cucharada de miel pura'
+      ],
+      steps: [
+        'Hierve la canela, el anís estrellado, las 7 hojas de laurel y la cáscara de mandarina/naranja 10 minutos a fuego bajo.',
+        'Apaga, añade la albahaca dulce y los pétalos; tapa y reposa 15 minutos.',
+        'Cuela conservando 3 pétalos limpios y disuelve la miel girando en sentido horario.'
+      ],
+      decree: 'Recibo el 2027 con corazón valiente, intuición despierta y manos listas para crear. Que este año sea tiempo de alianzas verdaderas, salud plena, trabajo abundante y serenidad. Lo mejor ya viene hacia mí.',
+      tips: [
+        'Si sales al sol la mañana del 1 de enero, enjuaga suavemente hombros y brazos por la mandarina/naranja.',
+        'Puedes añadir el ingrediente estrella de tu signo zodiacal o elegir directamente tu baño del Capítulo IX.'
+      ]
+    }
+  ];
+
+  // Los 12 signos zodiacales para recibir el 2027
+  const ZODIAC_DATA = [
+    {
+      id: 'aries', code: '9.1', glyph: '♈', name: 'Aries', dates: '21 mar – 19 abr', element: 'Fuego',
+      focus: 'Madurez y propósito firme', candle: 'Rojo coral o blanca', day: 'Martes', crystal: 'Cornalina o jaspe rojo',
+      herbStar: 'Romero + canela', cardBg: '#3D1E22', ink: '#F3C794', bgAccent: '#8F3C35',
+      outlook: 'Con Saturno y Neptuno transitando tu signo, 2027 te enseña a templar tu fuego. Deja atrás la prisa ciega: este año construyes sueños con cimientos reales y aprendes a no cargar todo solo.',
+      intent: 'Valentía serena, disciplina afectuosa y claridad para tus comienzos.',
+      ingredients: ['2 litros de agua', '1 puñado de romero fresco', '1 rama de canela', 'Cáscara limpia de 1/2 naranja dulce', '3 clavos de olor', '1 cucharada de miel pura'],
+      prep: 'Hierve la canela, los clavos y la cáscara de naranja 8 minutos. Apaga, añade el romero y reposa 15 minutos tapado. Cuela, añade la miel y vierte del cuello hacia abajo sintiendo fuerza tranquila.',
+      decree: 'Mi fuego arde con sabiduría y paciencia. En 2027 inicio con firmeza, escucho antes de correr y sostengo cada meta hasta verla florecer.',
+      tip: 'Durante Marte retrógrado (ene–mar 2027), baja el ritmo de decisiones impulsivas y repite este baño una vez al mes. Evita sol 12 horas después por la naranja.'
+    },
+    {
+      id: 'tauro', code: '9.2', glyph: '♉', name: 'Tauro', dates: '20 abr – 20 may', element: 'Tierra',
+      focus: 'Calma material y reinvención', candle: 'Verde esmeralda o rosa pálido', day: 'Viernes', crystal: 'Cuarzo verde o rosa',
+      herbStar: 'Albahaca + rosa rosada', cardBg: '#1D332B', ink: '#F0CFD2', bgAccent: '#3D6A54',
+      outlook: 'Tras años de sacudidas internas, Urano despeja tu signo dejándote más libre. El 2027 (año 11/2) te invita a disfrutar lo que tienes, abrirte a colaboraciones rentables y cuidar tus pausas sin culpa.',
+      intent: 'Abundancia en paz, dulzura afectiva y seguridad interna.',
+      ingredients: ['2 litros de agua', '1 puñado de albahaca dulce fresca', 'Pétalos de 2 rosas rosadas (sin pesticidas)', '3 hojas de laurel', '1 cucharada de miel pura', '1/2 taza de agua de avena'],
+      prep: 'Hierve el laurel 5 minutos, apaga, agrega la albahaca y los pétalos; reposa 15 minutos tapado. Cuela, añade la miel y el agua de avena. Vierte lentamente disfrutando la textura sedosa.',
+      decree: 'Merezco crecer con calma y disfrutar el fruto de mi trabajo. En 2027 recibo estabilidad, afectos sinceros y prosperidad que honra mi paz.',
+      tip: 'Aprovecha Júpiter en Virgo (julio 2027) para disfrutar placeres creativos y ordenar finanzas con ternura. Cuida que el piso no quede resbaloso.'
+    },
+    {
+      id: 'geminis', code: '9.3', glyph: '♊', name: 'Géminis', dates: '21 may – 20 jun', element: 'Aire',
+      focus: 'Enfoque mental e ideas brillantes', candle: 'Amarilla clara o blanca', day: 'Miércoles', crystal: 'Citrino o amatista',
+      herbStar: 'Menta + lavanda', cardBg: '#1F3147', ink: '#F3DF98', bgAccent: '#3A6B8C',
+      outlook: 'Con Urano transitando tu signo, tu mente será un manantial de inventos, cambios y contactos inesperados. Tu reto en 2027 es no dispersarte: elegir qué ideas valen tu aliento y descansar el sistema nervioso.',
+      intent: 'Claridad mental, palabras certeras y serenidad nerviosa.',
+      ingredients: ['2 litros de agua', '1 puñado de menta fresca', '2 cucharadas de flores de lavanda', '1 cucharada de toronjil (melisa)', 'Cáscara muy fina de 1/2 limón', '1 cucharadita de miel'],
+      prep: 'Hierve 4 minutos la cáscara de limón, apaga, agrega menta, lavanda y toronjil; tapa y reposa 12 minutos. Cuela y disuelve la miel. Aplica exhalando largo por la boca.',
+      decree: 'Mi mente es clara, mi palabra es puente y mi descanso es sagrado. En 2027 elijo mis proyectos con lucidez y doy forma real a mis mejores ideas.',
+      tip: 'Anota tus ideas nocturnas en un cuaderno antes de dormir. Haz este baño de noche por el limón.'
+    },
+    {
+      id: 'cancer', code: '9.4', glyph: '♋', name: 'Cáncer', dates: '21 jun – 22 jul', element: 'Agua',
+      focus: 'Límites sanos y hogar luminoso', candle: 'Plateada o blanca', day: 'Lunes', crystal: 'Piedra luna',
+      herbStar: 'Manzanilla + flor blanca', cardBg: '#1B2D45', ink: '#DCEAF2', bgAccent: '#456D8F',
+      outlook: 'El año universal 11/2 está regido por tu planeta, la Luna. Tu intuición estará afiladísima, pero Saturno en Aries te pedirá poner límites firmes en lo laboral y no absorber problemas ajenos.',
+      intent: 'Protección emocional, intuición limpia y un hogar cálido.',
+      ingredients: ['2 litros de agua', '3 cucharadas de manzanilla', 'Pétalos de 2 rosas blancas', '1 cucharada de malva (o albahaca dulce)', '1 cucharada de agua de rosas sin alcohol', '1 pizca pequeña de sal marina (opcional)'],
+      prep: 'Infusiona manzanilla, malva y pétalos en agua recién hervida tapada 15 minutos. Cuela, agrega el agua de rosas y la pizca de sal si hay pesadez emocional.',
+      decree: 'Escucho mi intuición con confianza y protejo mi corazón con límites amorosos. En 2027 mi hogar es refugio de paz y mis vínculos crecen en reciprocidad.',
+      tip: 'Atento al eclipse lunar del 18 de julio de 2027: descansa, hidrátate y evita discusiones definitivas ese día.'
+    },
+    {
+      id: 'leo', code: '9.5', glyph: '♌', name: 'Leo', dates: '23 jul – 22 ago', element: 'Fuego',
+      focus: 'Liderazgo de corazón y eclipses', candle: 'Dorada o naranja cálida', day: 'Domingo', crystal: 'Ojo de tigre o pirita',
+      herbStar: 'Girasol/caléndula + laurel', cardBg: '#3B2B14', ink: '#F5CE6C', bgAccent: '#A67824',
+      outlook: 'Protagonizas uno de los años más transformadores del decenio: Júpiter brilla en tu signo hasta el 26 de julio y el gran eclipse total de Sol en Leo (2 de agosto de 2027) marca un reinicio profundo de tu identidad.',
+      intent: 'Brillo auténtico sin orgullo, vitalidad y apertura de fortuna.',
+      ingredients: ['2 litros de agua', 'Pétalos de 1 girasol (o 2 cdas de caléndula)', '5 hojas de laurel', '1 rama de canela', 'Cáscara de 1/2 naranja', '1 cucharada de miel pura'],
+      prep: 'Hierve laurel, canela y naranja 8 minutos a fuego lento. Apaga, añade los pétalos amarillos y reposa 15 minutos. Cuela y añade la miel.',
+      decree: 'Brillo desde la verdad de mi corazón y celebro también la luz de los demás. En 2027 me reinvento con nobleza, alegría y abundancia merecida.',
+      tip: 'El 2 de agosto (eclipse en Leo) descansa y realiza tu baño de renovación dos días después. Precaución nocturna por la naranja.'
+    },
+    {
+      id: 'virgo', code: '9.6', glyph: '♍', name: 'Virgo', dates: '23 ago – 22 sep', element: 'Tierra',
+      focus: 'Expansión, salud y cosecha', candle: 'Verde oliva o crema', day: 'Miércoles', crystal: 'Jade verde o jaspe paisaje',
+      herbStar: 'Hierbabuena + salvia', cardBg: '#273022', ink: '#EAE1C0', bgAccent: '#5B6E4A',
+      outlook: 'Tras el eclipse lunar en tu signo (20 de febrero de 2027), sueltas la autoexigencia excesiva. El 26 de julio de 2027, Júpiter entra en Virgo inaugurando un ciclo estelar de salud, oportunidades y cosecha.',
+      intent: 'Alivio del perfeccionismo, salud integral y recepción de abundancia.',
+      ingredients: ['2 litros de agua', '1 puñado de hierbabuena fresca', '1 ramita de salvia culinaria (o romero suave)', '2 cucharadas de manzanilla', '1 estrella de anís', '1 cucharada de miel pura'],
+      prep: 'Hierve el anís estrellado 6 minutos. Apaga, añade hierbabuena, salvia y manzanilla; reposa 15 minutos tapado. Cuela con esmero y disuelve la miel.',
+      decree: 'Me permito avanzar sin exigirme perfección. En 2027 cuido mi cuerpo, confío en mi oficio y recibo con gratitud las oportunidades que se expanden frente a mí.',
+      tip: 'El segundo semestre es estelar para salud, estudios y negocio: repite este baño en tu cumpleaños para sellar la llegada de Júpiter.'
+    },
+    {
+      id: 'libra', code: '9.7', glyph: '♎', name: 'Libra', dates: '23 sep – 22 oct', element: 'Aire',
+      focus: 'Alianzas justas y equilibrio', candle: 'Rosa pálido o celeste', day: 'Viernes', crystal: 'Cuarzo rosa o lapislázuli',
+      herbStar: 'Pétalos de rosa + azahar', cardBg: '#362730', ink: '#F2C6CE', bgAccent: '#8F5A6E',
+      outlook: 'El año 11/2 vibra en perfecta afinidad con tu esencia de acuerdos y belleza. Saturno frente a tu signo te reta a elegir socios y parejas con compromiso real y a expresar sin miedo lo que necesitas.',
+      intent: 'Equilibrio justo, amor recíproco y valentía al acordar.',
+      ingredients: ['2 litros de agua', 'Pétalos de 2 rosas rosadas (lavados)', '1 cucharada de flor de azahar (o jazmín)', '1 cucharada de verbena (o albahaca dulce)', '1 cucharada de miel pura', '3 gotas de agua de rosas sin alcohol'],
+      prep: 'Infusiona pétalos, azahar y verbena en agua recién hervida 15 minutos tapado. Cuela, disuelve la miel y suma el agua de rosas.',
+      decree: 'Elijo relaciones justas donde doy y recibo en la misma medida. En 2027 hablo con dulzura y firmeza, creando belleza, armonía y acuerdos duraderos.',
+      tip: 'Antes de firmar contratos o compromisos en 2027, dedica una noche de calma con este baño para escuchar tu intuición.'
+    },
+    {
+      id: 'escorpio', code: '9.8', glyph: '♏', name: 'Escorpio', dates: '23 oct – 21 nov', element: 'Agua',
+      focus: 'Poder calmo y regeneración', candle: 'Vino tinto o blanca', day: 'Martes', crystal: 'Obsidiana negra o amatista',
+      herbStar: 'Albahaca morada + hibisco', cardBg: '#2D1622', ink: '#F1B6C1', bgAccent: '#7D2842',
+      outlook: 'La energía de 2027 ilumina tu poder de regeneración sin guerras internas. El foco en hábitos saludables te ayuda a canalizar tu intensidad en logros tangibles y vínculos de altísima lealtad.',
+      intent: 'Transmutación suave, magnetismo sereno y salud renovada.',
+      ingredients: ['2 litros de agua', '1 puñado de albahaca morada (o verde)', '1 cucharada de hibisco seco (flor de Jamaica)', '1 ramita de romero', '1 cdta de sal marina + 1 cdta de miel', '2 clavos de olor'],
+      prep: 'Hierve los clavos y el romero 6 minutos. Apaga, añade la albahaca morada y el hibisco; reposa 15 minutos tapado. Cuela, disuelve la sal y luego la miel.',
+      decree: 'Transformo toda experiencia en sabiduría y fuerza serena. En 2027 libero el control innecesario, confío en mis aliados honestos y renazco con propósito claro.',
+      tip: 'Revisa tu descanso entre enero y marzo (Marte retrógrado): dormir bien y soltar rencores viejos será tu mayor ritual de poder.'
+    },
+    {
+      id: 'sagitario', code: '9.9', glyph: '♐', name: 'Sagitario', dates: '22 nov – 21 dic', element: 'Fuego',
+      focus: 'Horizonte claro y disciplina alegre', candle: 'Púrpura, azul rey o dorada', day: 'Jueves', crystal: 'Amatista o sodalita',
+      herbStar: 'Anís estrellado + mandarina', cardBg: '#212247', ink: '#F2C97D', bgAccent: '#484591',
+      outlook: 'El 2027 te invita a pasar de las grandes promesas a los proyectos que dejan legado. Júpiter, tu regente, enciende tu creatividad hasta julio y luego impulsa tu carrera en Virgo.',
+      intent: 'Expansión con enfoque, alegría sostenida y viajes prósperos.',
+      ingredients: ['2 litros de agua', '3 estrellas de anís', 'Cáscara limpia de 1 mandarina', '1 rama de canela', '3 hojas de laurel', '1 cucharada de miel pura'],
+      prep: 'Hierve anís, canela, laurel y cáscara de mandarina 8 minutos a fuego lento. Apaga y deja reposar tapado 15 minutos. Cuela y disuelve la miel.',
+      decree: 'Cada paso que doy se alinea con mi propósito más alto. En 2027 viajo, aprendo y expando mi labor con disciplina alegre, honrando cada oportunidad con gratitud.',
+      tip: 'El Año Nuevo Chino de la Cabra de Fuego (6 de febrero) favorece tu inspiración creativa. Haz este baño de noche por la mandarina.'
+    },
+    {
+      id: 'capricornio', code: '9.10', glyph: '♑', name: 'Capricornio', dates: '22 dic – 19 ene', element: 'Tierra',
+      focus: 'Cosecha y flexibilidad emocional', candle: 'Verde bosque o blanca', day: 'Sábado', crystal: 'Cuarzo cristal o ágata verde',
+      herbStar: 'Laurel + eucalipto', cardBg: '#1B2D28', ink: '#EDE6D3', bgAccent: '#36584C',
+      outlook: 'Saturno en Aries lleva tu atención hacia tu hogar y mundo emocional. Tu mayor éxito en 2027 nace de equilibrar tus ambiciones con descanso, familia y el eclipse lunar del 18 de julio.',
+      intent: 'Cosecha segura, flexibilidad emocional y descanso reparador.',
+      ingredients: ['2 litros de agua', '5 hojas de laurel', '5 hojas frescas de eucalipto', '1 ramita de romero', '1 cucharada de flores de manzanilla', '1 cucharada de miel pura'],
+      prep: 'Hierve el laurel y el eucalipto 7 minutos tapado. Apaga, añade romero y manzanilla; reposa 15 minutos. Cuela y disuelve la miel.',
+      decree: 'Reconozco todo lo que he construido y me permito descansar sin culpa. En 2027 fortalezco mi hogar, suelto cargas que ya no me corresponden y disfruto mi cosecha.',
+      tip: 'Permítete pedir ayuda en 2027: es la gran lección del número maestro 11/2. Regálate este baño también en tu cumpleaños.'
+    },
+    {
+      id: 'acuario', code: '9.11', glyph: '♒', name: 'Acuario', dates: '20 ene – 18 feb', element: 'Aire',
+      focus: 'Comunidad, identidad y reinvención', candle: 'Turquesa, azul claro o blanca', day: 'Sábado', crystal: 'Fluorita o aguamarina',
+      herbStar: 'Eucalipto + lavanda', cardBg: '#153440', ink: '#AEE4E8', bgAccent: '#267282',
+      outlook: 'Con Plutón en tu signo y dos eclipses en Acuario (6 de febrero y 17 de agosto), te encuentras en pleno rediseño personal. Tu comunidad y tu visión se renuevan hacia tu versión más auténtica.',
+      intent: 'Renovación de identidad, alianzas genuinas y claridad mental.',
+      ingredients: ['2 litros de agua', '5 hojas de eucalipto', '2 cucharadas de flores de lavanda', '1 puñado pequeño de menta fresca', 'Cáscara limpia de 1/2 limón', '1 cdta de sal marina (31 dic) o miel (resto del año)'],
+      prep: 'Hierve eucalipto y cáscara de limón 5 minutos. Apaga, añade lavanda y menta; tapa y reposa 15 minutos. Cuela y disuelve la sal o la miel.',
+      decree: 'Me libero de encajar en moldes viejos y celebro mi singularidad. En 2027 atraigo comunidades leales, ideas luminosas y la libertad de construir un futuro consciente.',
+      tip: 'Realiza este baño siempre de noche por el limón. Apuesta por proyectos colectivos reales.'
+    },
+    {
+      id: 'piscis', code: '9.12', glyph: '♓', name: 'Piscis', dates: '19 feb – 20 mar', element: 'Agua',
+      focus: 'Intuición con raíces y serenidad', candle: 'Lila, perla o blanca', day: 'Jueves', crystal: 'Amatista o cuarzo ahumado',
+      herbStar: 'Jazmín + manzanilla', cardBg: '#27233F', ink: '#E4D8F5', bgAccent: '#5C4D8C',
+      outlook: 'Con Neptuno avanzando fuera de tu signo, se disipa la neblina de años anteriores. En el año universal 11/2 conservas tu magia intuitiva, pero ahora con mayor claridad práctica para tu dinero y tus afectos.',
+      intent: 'Intuición aterrizada, discernimiento sereno y prosperidad real.',
+      ingredients: ['2 litros de agua', '1 cucharada de jazmín seco (o 1 rosa blanca)', '2 cucharadas de manzanilla', '1 cucharada de lavanda', '1 ramita de romero suave', '1 cucharada de miel pura'],
+      prep: 'Hierve el agua con la ramita de romero 4 minutos. Apaga, añade jazmín, manzanilla y lavanda; tapa y reposa 15 minutos. Cuela y disuelve la miel.',
+      decree: 'Mi sensibilidad es mi fuerza y mis pies están firmes en la tierra. En 2027 discierno con claridad, transformo mis sueños en hechos concretos y recibo amor y abundancia en paz.',
+      tip: 'Lleva un diario de sueños e ideas en 2027, especialmente en septiembre (mes universal 11/2 en 2027).'
+    }
+  ];
+
+  // Herbario energético completo (27 plantas)
+  const HERBS_DATA = [
+    { name: 'Albahaca dulce', cat: 'dulce', energy: 'Prosperidad, alegría, paz del hogar', note: 'Muy segura; lavar bien fresca.' },
+    { name: 'Albahaca morada', cat: 'amargo', energy: 'Corte suave, defensa de envidias', note: 'Segura en infusión colada.' },
+    { name: 'Altamisa (artemisa)', cat: 'amargo', energy: 'Despojo fuerte y protección', note: 'Evitar en embarazo y alergias a asteráceas.' },
+    { name: 'Anís estrellado', cat: 'dulce', energy: 'Suerte, magnetismo, apertura', note: 'Uso moderado; hervir antes de colar.' },
+    { name: 'Azahar (flor)', cat: 'dulce', energy: 'Amor, serenidad, consuelo', note: 'Muy suave y aromática.' },
+    { name: 'Caléndula', cat: 'dulce', energy: 'Éxito, alegría, suavidad cutánea', note: 'Evitar si hay alergia a margaritas.' },
+    { name: 'Canela', cat: 'dulce', energy: 'Atracción, pasión, impulso laboral', note: 'Puede irritar piel muy sensible; máx. 1 rama.' },
+    { name: 'Clavo de olor', cat: 'protectora', energy: 'Fuerza, corte sutil, abundancia', note: 'Usar 2–5 unidades; nunca aceite puro.' },
+    { name: 'Eucalipto', cat: 'amargo', energy: 'Despeje mental, renovación, aire puro', note: 'Tóxica para mascotas si ingieren; no en niños pequeños.' },
+    { name: 'Girasol (pétalos)', cat: 'dulce', energy: 'Liderazgo, éxito, brillo, vitalidad', note: 'Lavar bien antes de usar.' },
+    { name: 'Hibisco (Jamaica)', cat: 'dulce', energy: 'Renovación afectiva, ternura', note: 'Puede teñir ligeramente toallas blancas.' },
+    { name: 'Hierbabuena', cat: 'dulce', energy: 'Fluidez, diálogo, estabilidad', note: 'Evitar contacto con ojos y mucosas.' },
+    { name: 'Jazmín', cat: 'dulce', energy: 'Intuición amorosa, armonía', note: 'Muy delicada; infusionar sin hervir.' },
+    { name: 'Laurel', cat: 'protectora', energy: 'Victoria, raíces laborales, sabiduría', note: 'Hervir para extraer aroma.' },
+    { name: 'Lavanda', cat: 'dulce', energy: 'Descanso, equilibrio, alivio emocional', note: 'Muy segura; cautela con aceite cerca de gatos.' },
+    { name: 'Limón (cáscara)', cat: 'amargo', energy: 'Limpieza, corte, lucidez', note: 'Fotosensible: usar de noche; no en heridas.' },
+    { name: 'Malva', cat: 'dulce', energy: 'Pacificación, piel sensible, consuelo', note: 'Excelente alternativa suave.' },
+    { name: 'Mandarina / Naranja', cat: 'dulce', energy: 'Alegría, prosperidad, Navidad/Año Nuevo', note: 'Fotosensible: usar de noche o enjuagar.' },
+    { name: 'Manzanilla', cat: 'dulce', energy: 'Paz familiar, sueño, sanación', note: 'Apta para casi todas las pieles.' },
+    { name: 'Mejorana', cat: 'protectora', energy: 'Resguardo familiar y consuelo', note: 'Usar con moderación.' },
+    { name: 'Menta', cat: 'protectora', energy: 'Concentración, claridad mental, estudios', note: 'Evitar zona ocular y niños pequeños.' },
+    { name: 'Perejil', cat: 'protectora', energy: 'Empleo, continuidad, circulación material', note: 'Lavar muy bien; muy seguro en agua tibia.' },
+    { name: 'Romero', cat: 'protectora', energy: 'Memoria, limpieza, protección diaria', note: 'Seguro y versátil; pilar de todo herbario.' },
+    { name: 'Rosa (rosada/roja/blanca)', cat: 'dulce', energy: 'Amor propio, pareja, bendición, paz', note: 'Preferir pétalos libres de pesticidas.' },
+    { name: 'Ruda', cat: 'amargo', energy: 'Descarga profunda y corte', note: 'Prohibida en embarazo/lactancia; evitar sol.' },
+    { name: 'Salvia culinaria', cat: 'amargo', energy: 'Purificación mental y equilibrio', note: 'Preferir culinaria suave; colar bien.' },
+    { name: 'Toronjil (melisa)', cat: 'dulce', energy: 'Armonía familiar, calma del corazón', note: 'Suave y reconfortante.' }
+  ];
+
+  // Calendario ritual clave de 2027
+  const CALENDAR_2027 = [
+    { date: '1 ene 2027', event: 'Primer día del Año Universal 11/2', action: 'Enciende vela blanca o dorada y sella tu intención anual.' },
+    { date: '10 ene – 1 abr', event: 'Marte retrógrado', action: 'Prioriza baños de calma, revisión de metas y «Raíces Firmes» (7.1).' },
+    { date: '6 feb 2027', event: 'Año Nuevo Chino (Cabra de Fuego) + Eclipse Solar en Acuario', action: 'Limpia tu hogar el día 5 y haz un baño creativo el día 7.' },
+    { date: '20 feb 2027', event: 'Fiesta de los Faroles + Eclipse Lunar en Virgo', action: 'Baño de descarga suave «Manto de Luz Blanca» (2.2).' },
+    { date: '18 jul 2027', event: 'Eclipse Lunar Penumbral en Capricornio', action: 'Revisa qué cargas o deberes ya no te corresponden.' },
+    { date: '26 jul 2027', event: 'Júpiter entra en Virgo', action: 'Fecha estelar para «Imán de Éxito» (5.3) o «Raíces Firmes» (7.1).' },
+    { date: '2 ago 2027', event: 'Gran Eclipse Solar Total en Leo', action: 'Descansa el día del eclipse y renueva con baño dulce del 4 al 6 de agosto.' },
+    { date: '17 ago 2027', event: 'Eclipse Lunar Penumbral en Acuario', action: 'Limpieza de vínculos sociales y entornos digitales.' },
+    { date: 'Sep 2027', event: 'Mes Universal 11/2 (2 + 9 = 11)', action: 'Mes más intuitivo del año: baños florales, meditación y escucha interior.' }
+  ];
+
+  // -------------------------------------------------------------------------
+  // 4. ESTADO DE LA APLICACIÓN
+  // -------------------------------------------------------------------------
+  const AppState = {
+    chapter: Storage.get('last_chapter', 'portada'),
+    continuous: false,
+    dark: Storage.get('dark_mode', false),
+    favorites: Storage.get('favorites', []),
+    checked: Storage.get('checked_items', {}),
+    triad: Storage.get('triad_72h', {}),
+    activeSign: Storage.get('active_sign', 'aries'),
+    herbFilter: 'all',
+    herbQuery: '',
+    showFavView: false,
+    peopleScale: 1,
+    dryBase: 1
+  };
+
+  function updateThemeUI() {
+    document.documentElement.classList.toggle('dark', AppState.dark);
+    document.getElementById('icon-moon').classList.toggle('hidden', AppState.dark);
+    document.getElementById('icon-sun').classList.toggle('hidden', !AppState.dark);
+  }
+
+  function updateFavCount() {
+    const el = document.getElementById('fav-count');
+    if (el) el.textContent = String(AppState.favorites.length);
+  }
+
+  function updateProgressBar() {
+    const idx = CHAPTERS.findIndex(c => c.id === AppState.chapter);
+    const pct = AppState.continuous ? 100 : Math.round(((idx + 1) / CHAPTERS.length) * 100);
+    const bar = document.getElementById('reading-progress');
+    if (bar) bar.style.width = pct + '%';
+  }
+
+  // -------------------------------------------------------------------------
+  // 5. COMPONENTES DE RENDERIZADO DE RITUALES Y CAPÍTULOS
+  // -------------------------------------------------------------------------
+  function renderRitualCard(r) {
+    const isFav = AppState.favorites.includes(r.id);
+    const badgeStyle = r.type === 'amargo'
+      ? 'background: rgba(70,96,102,0.14); color: var(--accent-bitter); border-color: rgba(70,96,102,0.3);'
+      : r.type === 'hogar'
+      ? 'background: rgba(181,107,80,0.14); color: #B56B50; border-color: rgba(181,107,80,0.3);'
+      : 'background: rgba(158,104,48,0.14); color: var(--accent-sweet); border-color: rgba(158,104,48,0.3);';
+
+    const ingHTML = r.ingredients.map((ing, idx) => {
+      const ck = `${r.id}-ing-${idx}`;
+      const isCk = !!AppState.checked[ck];
+      return `
+      <label class="flex items-start gap-2.5 text-sm cursor-pointer group select-none">
+        <input type="checkbox" class="ritual-check mt-1 accent-amber-600 w-4 h-4 shrink-0" data-check-key="${ck}" ${isCk ? 'checked' : ''} />
+        <span class="transition">${escapeHTML(ing)}</span>
+      </label>`;
+    }).join('');
+
+    const stepsHTML = r.steps.map((s, i) => `
+      <li class="flex gap-3 text-sm leading-relaxed">
+        <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-semibold border theme-border-gold theme-gold">${i + 1}</span>
+        <span>${escapeHTML(s)}</span>
+      </li>`).join('');
+
+    const tipsHTML = r.tips.map(t => `<li class="flex gap-2 text-xs sm:text-sm theme-muted leading-relaxed"><span class="theme-gold shrink-0">✦</span><span>${escapeHTML(t)}</span></li>`).join('');
+
+    return `
+    <article id="ritual-${r.id}" class="rounded-3xl border theme-elevated overflow-hidden transition hover:shadow-xl">
+      <!-- Encabezado de la ficha -->
+      <div class="p-5 sm:p-7 border-b flex flex-wrap items-start justify-between gap-4" style="border-color: var(--border-soft);">
+        <div class="space-y-2 flex-1 min-w-[220px]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wider uppercase border theme-border-gold theme-gold">Ritual ${escapeHTML(r.code)}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border" style="${badgeStyle}">${escapeHTML(r.typeLabel)}</span>
+          </div>
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold theme-heading leading-tight">${escapeHTML(r.title)}</h3>
+          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs theme-muted pt-1">
+            <span><strong>Momento:</strong> ${escapeHTML(r.timing)}</span>
+            <span><strong>Temp.:</strong> ${escapeHTML(r.temp)}</span>
+            <span><strong>Frecuencia:</strong> ${escapeHTML(r.frequency)}</span>
+          </div>
+        </div>
+
+        <button class="btn-fav shrink-0 p-2.5 rounded-xl border theme-soft flex items-center gap-1.5 text-xs font-semibold transition active:scale-95" data-fav-id="${r.id}" aria-label="Guardar en favoritos">
+          <svg class="w-4 h-4" style="color: var(--accent-rose);" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
+          </svg>
+          <span class="hidden sm:inline">${isFav ? 'Guardado' : 'Guardar'}</span>
+        </button>
+      </div>
+
+      <!-- Cuerpo: Ingredientes + Preparación -->
+      <div class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-widest theme-gold">Ingredientes</h4>
+            <span class="text-[11px] theme-muted">Marca al reunir</span>
+          </div>
+          <div class="p-4 rounded-2xl border theme-soft space-y-2.5">
+            ${ingHTML}
+          </div>
+          ${r.caution ? `<div class="p-3 rounded-xl text-xs border flex gap-2 items-start" style="background: rgba(181,107,80,0.1); border-color: rgba(181,107,80,0.35); color: var(--text-main);"><span class="shrink-0 font-bold">⚠</span><span><strong>Precaución:</strong> ${escapeHTML(r.caution)}</span></div>` : ''}
+        </div>
+
+        <div class="md:col-span-7 space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-widest theme-gold">Preparación paso a paso</h4>
+            <button class="btn-launch-timer text-xs font-semibold px-3 py-1 rounded-full border theme-border-gold theme-gold hover:opacity-85 transition" data-sec="900" data-lbl="Reposo · ${escapeHTML(r.code)}">
+              ⏱ Temporizador 15m
+            </button>
+          </div>
+          <ol class="space-y-3">${stepsHTML}</ol>
+
+          <!-- Decreto destacado con botón copiar -->
+          <div class="decree-box p-4 sm:p-5 rounded-r-2xl space-y-2 mt-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-widest theme-gold">Decreto de intención</span>
+              <button class="btn-copy-decree text-[11px] font-medium px-2.5 py-1 rounded-lg border theme-soft hover:border-amber-500 transition" data-text="${escapeHTML(r.decree)}">Copiar decreto</button>
+            </div>
+            <p class="font-serif italic text-lg sm:text-xl leading-relaxed theme-heading">«${escapeHTML(r.decree)}»</p>
+          </div>
+
+          <!-- Recomendaciones -->
+          <div class="pt-2 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-widest theme-muted">Recomendaciones y cuidado</h4>
+            <ul class="space-y-1.5">${tipsHTML}</ul>
+          </div>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function chapterNavFooter(currentId) {
+    if (AppState.continuous) return '';
+    const idx = CHAPTERS.findIndex(c => c.id === currentId);
+    const prev = idx > 0 ? CHAPTERS[idx - 1] : null;
+    const next = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
+    return `
+    <div class="mt-12 pt-6 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print" style="border-color: var(--border-soft);">
+      ${prev ? `<button data-goto="${prev.id}" class="nav-jump flex items-center gap-3 px-4 py-3.5 rounded-2xl border theme-elevated text-left hover:border-amber-500/60 transition">
+        <span class="theme-gold text-lg">←</span>
+        <div><p class="text-[11px] uppercase tracking-widest theme-muted">Anterior</p><p class="font-serif font-bold text-base theme-heading">${escapeHTML(prev.title)}</p></div>
+      </button>` : `<div></div>`}
+      ${next ? `<button data-goto="${next.id}" class="nav-jump flex items-center justify-end gap-3 px-4 py-3.5 rounded-2xl border theme-border-gold text-right hover:opacity-95 transition" style="background: linear-gradient(135deg, rgba(200,162,82,0.14), rgba(122,145,126,0.10));">
+        <div><p class="text-[11px] uppercase tracking-widest theme-muted">Siguiente capítulo</p><p class="font-serif font-bold text-base theme-heading">${escapeHTML(next.title)}</p></div>
+        <span class="theme-gold text-lg">→</span>
+      </button>` : `<div></div>`}
+    </div>`;
+  }
+
+  function renderChapterPlate(key, captionTitle, captionDesc) {
+    return `
+    <figure class="plate-frame p-2 sm:p-3 my-6">
+      <div class="rounded-xl overflow-hidden">${Illustrations.chapterPlate(key)}</div>
+      <figcaption class="px-3 pt-3 pb-1 text-center">
+        <p class="font-serif font-bold text-base sm:text-lg theme-heading">${escapeHTML(captionTitle)}</p>
+        <p class="text-xs theme-muted mt-0.5">${escapeHTML(captionDesc)}</p>
+      </figcaption>
+    </figure>`;
+  }
+
+  // Renderers por sección
+  const SectionRenderers = {
+    portada() {
+      return `
+      <section class="space-y-8 animate-fade-in">
+        <!-- Portada de lujo -->
+        <div class="rounded-[2rem] border theme-elevated p-4 sm:p-8 lg:p-10 relative overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-6 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border theme-border-gold text-[11px] font-semibold uppercase tracking-[0.2em] theme-gold">
+                <span>Edición Ilustrada Interactiva</span>
+              </div>
+              <h2 class="font-serif text-5xl sm:text-6xl font-bold leading-[1.02] theme-heading">Aguas Sagradas</h2>
+              <p class="font-serif italic text-xl sm:text-2xl theme-gold">El Libro Completo de los Baños Energéticos</p>
+              <p class="text-sm sm:text-base theme-muted leading-relaxed max-w-xl mx-auto lg:mx-0">
+                Guía botánica de limpieza, amor, hogares, trabajo y estudios, familia, continuidad laboral, Navidad y Año Nuevo, junto al <strong>Horóscopo Ritual 2027</strong> para los doce signos zodiacales.
+              </p>
+
+              <!-- Estadísticas editoriales -->
+              <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-2 max-w-md mx-auto lg:mx-0">
+                <div class="p-3 rounded-2xl border theme-soft text-center">
+                  <p class="font-serif text-2xl font-bold theme-heading">33</p>
+                  <p class="text-[11px] theme-muted">Rituales</p>
+                </div>
+                <div class="p-3 rounded-2xl border theme-soft text-center">
+                  <p class="font-serif text-2xl font-bold theme-heading">27</p>
+                  <p class="text-[11px] theme-muted">Plantas</p>
+                </div>
+                <div class="p-3 rounded-2xl border theme-soft text-center">
+                  <p class="font-serif text-2xl font-bold theme-heading">12</p>
+                  <p class="text-[11px] theme-muted">Signos 2027</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-center lg:justify-start gap-3 pt-2 no-print">
+                <button data-goto="cap1" class="nav-jump px-6 py-3 rounded-2xl font-semibold text-sm text-white shadow-lg hover:opacity-95 active:scale-95 transition" style="background: linear-gradient(135deg, #16263B, #4A6652);">
+                  Comenzar lectura →
+                </button>
+                <button data-goto="cap9" class="nav-jump px-5 py-3 rounded-2xl font-semibold text-sm border theme-border-gold theme-gold hover:opacity-85 transition">
+                  ✦ Mi baño 2027
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6">
+              <div class="animate-float rounded-2xl overflow-hidden shadow-2xl border theme-border-gold">
+                ${Illustrations.cover()}
+              </div>
+              <p class="text-center font-serif italic text-xs theme-muted mt-3">Lámina de Portada — «La Diosa del Cántaro y el Jardín Nocturno»</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dedicatoria y Prólogo -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div class="md:col-span-4 rounded-3xl border theme-soft p-6 flex flex-col justify-center text-center space-y-3">
+            <span class="theme-gold text-2xl">❦</span>
+            <p class="text-[11px] uppercase tracking-[0.25em] theme-muted font-semibold">Dedicatoria</p>
+            <p class="font-serif italic text-lg leading-relaxed theme-heading">
+              «A quienes conservan en la memoria el perfume de las hierbas hervidas a fuego lento, el murmullo del agua tibia al caer la tarde y el gesto sencillo de volver a empezar con el corazón limpio.»
+            </p>
+          </div>
+          <div class="md:col-span-8 rounded-3xl border theme-elevated p-6 sm:p-8 space-y-4">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] theme-gold">Prólogo</p>
+            <h3 class="font-serif text-3xl font-bold theme-heading">El lenguaje del agua y la memoria de las plantas</h3>
+            <p class="drop-cap text-sm sm:text-base leading-relaxed">
+              Antes de que existieran los libros impresos, las personas ya sabían que el agua no solo limpia el polvo de la piel: también serena el pulso, marca el final de una etapa y prepara el espíritu para recibir lo nuevo. En cada plaza de mercado de América Latina —desde el Caribe y los Andes hasta los valles del sur—, y en tradiciones antiguas del Mediterráneo, Asia y África, ha sobrevivido una sabiduría silenciosa: la de unir agua, calor, intención y plantas para ordenar la vida interior.
+            </p>
+            <p class="text-sm sm:text-base leading-relaxed theme-muted">
+              Esta edición digital conserva los <strong>33 rituales completos</strong> —21 baños y riegos temáticos y 12 baños zodiacales para recibir el <strong>2027</strong>— junto con listas interactivas de ingredientes, temporizador de cocción y reposo, respiración guiada y un herbario de consulta rápida.
+            </p>
+          </div>
+        </div>
+
+        <!-- Accesos rápidos por capítulo -->
+        <div class="space-y-4 no-print">
+          <h3 class="font-serif text-2xl font-bold theme-heading text-center sm:text-left">Explorar por tema</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            ${CHAPTERS.slice(1).map(c => `
+              <button data-goto="${c.id}" class="nav-jump p-4 rounded-2xl border theme-elevated text-left hover:border-amber-500/70 transition active:scale-[0.98] space-y-1">
+                <span class="font-serif text-xl font-bold theme-gold">${escapeHTML(c.num)}</span>
+                <p class="font-semibold text-xs sm:text-sm theme-heading leading-snug">${escapeHTML(c.title)}</p>
+                <p class="text-[11px] theme-muted">${escapeHTML(c.subtitle)}</p>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${chapterNavFooter('portada')}
+      </section>`;
+    },
+
+    cap1() {
+      return `
+      <section class="space-y-8 animate-fade-in">
+        <header class="text-center max-w-2xl mx-auto space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.25em] theme-gold">Capítulo I</p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold theme-heading">Fundamentos, Seguridad y Arte del Baño</h2>
+          <p class="text-sm theme-muted">Aprende a distinguir baños amargos y dulces, cuidar tu piel y respetar los ciclos lunares.</p>
+        </header>
+
+        ${renderChapterPlate('cap1', 'Lámina I — «Anatomía de la Mesa Ritual»', 'Olla dedicada, hierbas amargas y dulces, sal marina, miel pura y vela blanca.')}
+
+        <!-- Tabla comparativa Amargos vs Dulces -->
+        <div class="rounded-3xl border theme-elevated overflow-hidden">
+          <div class="p-5 sm:p-6 border-b" style="border-color: var(--border-soft);">
+            <h3 class="font-serif text-2xl font-bold theme-heading">1.1 La regla de oro: baños amargos frente a baños dulces</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="theme-soft text-xs uppercase tracking-wider">
+                <tr>
+                  <th class="p-4 font-semibold theme-heading">Característica</th>
+                  <th class="p-4 font-semibold" style="color: var(--accent-bitter);">Baño Amargo (Descarga)</th>
+                  <th class="p-4 font-semibold" style="color: var(--accent-sweet);">Baño Dulce (Atracción)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-soft);">
+                <tr><td class="p-4 font-semibold">Propósito</td><td class="p-4">Soltar cansancio, tensiones, tristezas y energías densas.</td><td class="p-4">Atraer calma, amor, claridad, prosperidad y apertura.</td></tr>
+                <tr><td class="p-4 font-semibold">Plantas típicas</td><td class="p-4">Ruda, romero, altamisa, salvia, eucalipto, laurel, limón, sal marina.</td><td class="p-4">Rosas, albahaca dulce, manzanilla, lavanda, canela, jazmín, naranja, anís, miel.</td></tr>
+                <tr><td class="p-4 font-semibold">Momento ideal</td><td class="p-4">Luna menguante, cierres de mes, 29–30 de diciembre.</td><td class="p-4">Luna nueva/creciente, cumpleaños, 31 dic – 1 ene.</td></tr>
+                <tr><td class="p-4 font-semibold">Aplicación</td><td class="p-4">Del cuello hacia abajo (nunca en rostro ni ojos).</td><td class="p-4">Del cuello hacia abajo (coronilla solo si es suave y sin sal).</td></tr>
+                <tr><td class="p-4 font-semibold">Orden obligatorio</td><td class="p-4"><strong>Siempre primero.</strong> Limpia el terreno.</td><td class="p-4"><strong>Siempre después.</strong> Esperar 12–24 h tras el amargo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Seguridad física y doméstica -->
+        <div class="rounded-3xl border theme-elevated p-6 sm:p-8 space-y-4">
+          <h3 class="font-serif text-2xl font-bold theme-heading">1.2 Seguridad física, dermatológica y doméstica</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            ${[
+              ['Prueba de sensibilidad', 'Aplica una cucharadita tibia en el antebrazo y espera 15 minutos antes de usar una planta nueva.'],
+              ['Fotosensibilidad cítrica', 'Limón, naranja y mandarina manchan la piel al sol: haz esos baños de noche o enjuaga ligeramente.'],
+              ['Especias cálidas', 'Respeta las cantidades de canela, clavo y nuez moscada; nunca en mucosas ni zona íntima.'],
+              ['Ruda y aceites esenciales', 'Evitar ruda en embarazo/lactancia. Los aceites nunca van puros al agua: diluye en miel o leche vegetal.'],
+              ['Niños y personas mayores', 'Solo hierbas suaves (manzanilla, lavanda, rosa), evitando sal gruesa, vinagre, ruda o picantes.'],
+              ['Mascotas en casa', 'Eucalipto, pino, cítricos y ruda pueden ser tóxicos si lamen el suelo. Ventila y espera secado 100 %.'],
+              ['Prevención de resbalones', 'La miel, avena y aceites resbalan: usa tapete antideslizante y enjuaga la ducha al terminar.'],
+              ['Uso externo', 'Salvo indicación médica, ninguno de estos preparados de baño debe beberse.']
+            ].map(([t, d], i) => `
+              <div class="p-4 rounded-2xl border theme-soft flex gap-3">
+                <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-bold border theme-border-gold theme-gold">${i + 1}</span>
+                <div><p class="font-semibold theme-heading">${escapeHTML(t)}</p><p class="text-xs theme-muted mt-1 leading-relaxed">${escapeHTML(d)}</p></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Métodos + Fases lunares + Días -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-3xl border theme-elevated p-6 space-y-4">
+            <h3 class="font-serif text-2xl font-bold theme-heading">1.3 Métodos de preparación</h3>
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-2xl border theme-soft"><strong class="theme-gold">Infusión</strong> (flores/hojas tiernas): hierve el agua, <em>apaga</em>, añade las plantas, tapa y reposa 10–15 min.</div>
+              <div class="p-3.5 rounded-2xl border theme-soft"><strong class="theme-gold">Decocción</strong> (cortezas, canela, anís, laurel, cáscaras): hierve a fuego bajo 8–10 min tapado antes de sumar hojas delicadas.</div>
+              <div class="p-3.5 rounded-2xl border theme-soft"><strong class="theme-gold">Maceración lunar/solar</strong>: agua filtrada y pétalos bajo luna llena o sol matutino suave (2–3 h).</div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border theme-elevated p-6 space-y-4">
+            <h3 class="font-serif text-2xl font-bold theme-heading">1.4 Fases lunares</h3>
+            <div class="space-y-2.5 text-sm">
+              ${[
+                ['🌑', 'Luna Nueva', 'Sembrar intenciones, reinicio laboral, propósito 2027.'],
+                ['🌓', 'Cuarto Creciente', 'Prosperidad, ascenso, continuidad laboral, vitalidad.'],
+                ['🌕', 'Luna Llena', 'Amor propio, pareja, armonía familiar, recarga.'],
+                ['🌗', 'Cuarto Menguante', 'Baños amargos, despojo, limpieza de casa, cierres.']
+              ].map(([ic, ph, desc]) => `
+                <div class="flex items-start gap-3 p-3 rounded-2xl border theme-soft">
+                  <span class="text-lg leading-none mt-0.5">${ic}</span>
+                  <div><p class="font-semibold theme-heading">${ph}</p><p class="text-xs theme-muted">${desc}</p></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Días de la semana y protocolo paso a paso -->
+        <div class="rounded-3xl border theme-elevated p-6 sm:p-8 space-y-5">
+          <h3 class="font-serif text-2xl font-bold theme-heading">Días planetarios y protocolo universal de 7 pasos</h3>
+          <div class="flex flex-wrap gap-2">
+            ${[
+              ['Lunes · Luna', 'Familia y hogar'],
+              ['Martes · Marte', 'Corte y valentía'],
+              ['Miércoles · Mercurio', 'Estudios y entrevistas'],
+              ['Jueves · Júpiter', 'Abundancia y estabilidad'],
+              ['Viernes · Venus', 'Amor y dulzura'],
+              ['Sábado · Saturno', 'Protección y raíces'],
+              ['Domingo · Sol', 'Éxito y vitalidad']
+            ].map(([d, intent]) => `<div class="px-3.5 py-2 rounded-2xl border theme-soft text-xs"><strong class="theme-gold">${d}:</strong> <span class="theme-muted">${intent}</span></div>`).join('')}
+          </div>
+          <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 text-xs sm:text-sm">
+            ${[
+              'Ducha física previa con agua y jabón.',
+              'Apaga distracciones; opcional: vela en sitio seguro.',
+              'Verifica temperatura tibia agradable.',
+              'Vierte lento del cuello hacia abajo con el decreto.',
+              'Pausa en silencio de 3–5 min (respira 4-2-6).',
+              'Seca con toques suaves sin frotar y usa ropa limpia.',
+              'Agradece y apaga la vela con apagavelas o cucharilla.'
+            ].map((s, i) => `
+              <li class="p-3.5 rounded-2xl border theme-border-gold flex gap-2.5 items-start">
+                <span class="font-serif text-lg font-bold theme-gold leading-none">${i + 1}</span>
+                <span>${s}</span>
+              </li>`).join('')}
+          </ol>
+        </div>
+        ${chapterNavFooter('cap1')}
+      </section>`;
+    },
+
+    cap2() { return this._renderThemedChapter('cap2', 'Capítulo II', 'Baños de Limpieza y Descarga', 'Baños amargos para soltar cansancio, tensiones y bloqueos energéticos.', 'Lámina II — «El Umbral de Humo y Sal»', 'Sal marina, ruda, romero y eucalipto disolviendo la bruma en luz clara.'); },
+    cap3() { return this._renderThemedChapter('cap3', 'Capítulo III', 'Baños para el Amor y el Amor Propio', 'Baños dulces que magnetizan desde el respeto, la ternura y la reciprocidad.', 'Lámina III — «El Cáliz de Pétalos y Miel»', 'Rosas silvestres, anís estrellado, canela, miel pura y cuarzo rosa.'); },
+    cap4() {
+      return this._renderThemedChapter(
+        'cap4', 'Capítulo IV', 'Baños y Riegos para los Hogares',
+        'Limpia de adentro hacia afuera para descargar; y de la puerta hacia el interior para atraer bendición.',
+        'Lámina IV — «La Puerta de los Aromas»', 'Cubo de barro, romero, cáscaras de naranja y laurel renovando el umbral.',
+        `<div class="p-5 rounded-3xl border theme-border-gold text-xs sm:text-sm space-y-1.5" style="background: rgba(181,107,80,0.09);">
+          <p class="font-bold theme-heading">⚠ Nota vital para mascotas y pisos delicados</p>
+          <p class="theme-muted">Si convives con gatos o perros, evita aceites esenciales concentrados, exceso de sal y ruda. Espera secado 100 % antes de dejarlos pasar. En madera natural o laminados, usa paño húmedo muy bien escurrido.</p>
+        </div>`
+      );
+    },
+    cap5() { return this._renderThemedChapter('cap5', 'Capítulo V', 'Baños para el Trabajo y los Estudios', 'Despeja la mente, afina la memoria y abre oportunidades laborales con claridad.', 'Lámina V — «La Llave de Laurel y Menta»', 'Cuaderno abierto, llave de bronce, menta, romero y brújula hacia el norte.'); },
+    cap6() { return this._renderThemedChapter('cap6', 'Capítulo VI', 'Baños para la Familia y la Unión', 'Suaviza asperezas, favorece el diálogo amoroso y honra tus raíces familiares.', 'Lámina VI — «El Círculo de las Manzanillas»', 'Corona de manzanilla y lavanda protegiendo el árbol familiar y sus raíces.'); },
+    cap7() { return this._renderThemedChapter('cap7', 'Capítulo VII', 'Continuidad y Estabilidad Laboral', 'Raíces firmes para blindar tu sustento, favorecer el ascenso y proteger tu paz en el trabajo.', 'Lámina VII — «El Roble Dorado y las Tres Monedas»', 'Raíces doradas, laurel y cuenco de agua clara con tres monedas.'); },
+
+    cap8() {
+      const triadItems = [
+        { k: 't1', date: '23 o 24 dic', name: 'Nochebuena', bath: 'Baño 8.1 · Luz, Gratitud y Paz en la Mesa', purpose: 'Bendecir la unión navideña.' },
+        { k: 't2', date: '29 o 30 dic', name: 'Descarga', bath: 'Baño 8.2 · Soltar el 2026 (Amargo)', purpose: 'Limpiar pesos y tropiezos del año.' },
+        { k: 't3', date: '31 dic', name: 'Florecimiento', bath: 'Baño 8.3 · Florecer en el 2027 (o tu Signo)', purpose: 'Atraer claridad, salud y alianzas.' },
+        { k: 't4', date: '1 ene 2027', name: 'Sello anual', bath: 'Vela blanca/dorada + vaso de agua fresca', purpose: 'Activar en calma el primer día.' }
+      ];
+
+      const triadHTML = `
+      <div class="rounded-3xl border theme-border-gold p-5 sm:p-7 space-y-4" style="background: var(--decree-bg);">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest theme-gold">Protocolo interactivo</p>
+            <h3 class="font-serif text-2xl font-bold theme-heading">La Tríada de las 72 Horas (2026 → 2027)</h3>
+          </div>
+          <span class="text-xs theme-muted">Tu progreso se guarda aquí</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${triadItems.map(it => {
+            const done = !!AppState.triad[it.k];
+            return `
+            <label class="p-4 rounded-2xl border theme-elevated cursor-pointer flex flex-col gap-2 transition hover:border-amber-500">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider theme-gold">${it.date}</span>
+                <input type="checkbox" class="triad-check accent-amber-600 w-4 h-4" data-triad-key="${it.k}" ${done ? 'checked' : ''}/>
+              </div>
+              <p class="font-serif text-lg font-bold theme-heading ${done ? 'line-through opacity-60' : ''}">${it.name}</p>
+              <p class="text-xs font-medium">${it.bath}</p>
+              <p class="text-[11px] theme-muted">${it.purpose}</p>
+            </label>`;
+          }).join('')}
+        </div>
+      </div>`;
+
+      return this._renderThemedChapter(
+        'cap8', 'Capítulo VIII', 'Baños Sagrados de Navidad y Año Nuevo',
+        'Descargar primero, agradecer en la mesa y florecer en el umbral hacia el 2027.',
+        'Lámina VIII — «El Umbral del Invierno y la Estrella»', 'Díptico editorial: soltar el 2026 y florecer en el 2027.',
+        triadHTML
+      );
+    },
+
+    cap9() {
+      const z = ZODIAC_DATA.find(s => s.id === AppState.activeSign) || ZODIAC_DATA[0];
+      return `
+      <section class="space-y-8 animate-fade-in">
+        <header class="text-center max-w-3xl mx-auto space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.25em] theme-gold">Capítulo IX</p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold theme-heading">Horóscopo Ritual 2027</h2>
+          <p class="text-sm theme-muted">Toca tu signo en la Rueda Celeste o en los botones para revelar tu lámina botánica, receta, decreto y guía de tránsitos.</p>
+        </header>
+
+        <!-- Clima cósmico y numerológico 2027 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${[
+            ['Año Universal 11/2', '2 + 0 + 2 + 7 = 11 → 2', 'Regido por la Luna y la intuición: alianzas conscientes, diplomacia y colaboración.'],
+            ['Cabra de Fuego', '6 feb 2027 (Ding Wei)', 'Fuego yin tibio como una vela: creatividad, ternura, hogar y estabilidad emocional.'],
+            ['Grandes Tránsitos', 'Saturno/Neptuno en Aries', 'Júpiter pasa de Leo a Virgo el 26 de julio; Marte retrógrado del 10 ene al 1 abr.'],
+            ['Eclipses Leo–Acuario', '6 feb · 2 ago · 17 ago', 'Portales de identidad y comunidad; descansa ese día y baña dos días después.']
+          ].map(([t, sub, desc]) => `
+            <div class="p-4 rounded-2xl border theme-elevated space-y-1">
+              <p class="font-serif text-lg font-bold theme-heading">${t}</p>
+              <p class="text-[11px] font-semibold theme-gold">${sub}</p>
+              <p class="text-xs theme-muted leading-relaxed pt-1">${desc}</p>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Rueda Celeste Interactiva + Selector de signos -->
+        <div class="rounded-[2rem] border theme-elevated p-5 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6">
+            ${Illustrations.zodiacWheel(z.id)}
+            <p class="text-center text-xs theme-muted mt-3">Lámina IX — «La Rueda Celeste del 2027» · Toca cualquier signo</p>
+          </div>
+          <div class="lg:col-span-6 space-y-4">
+            <h3 class="font-serif text-2xl font-bold theme-heading">Elige tu signo zodiacal</h3>
+            <p class="text-xs sm:text-sm theme-muted">Tip: haz tu baño la tarde/noche del <strong>31 de diciembre de 2026</strong> (tras el baño amargo 8.2), en tu cumpleaños o el <strong>6 de febrero de 2027</strong>. También puedes alternar con tu Ascendente.</p>
+            <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+              ${ZODIAC_DATA.map(s => {
+                const act = s.id === z.id;
+                return `<button class="btn-select-sign px-2 py-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center gap-0.5 transition active:scale-95 ${act ? 'theme-border-gold shadow-md' : 'theme-soft hover:border-amber-500/50'}" data-sign="${s.id}" style="${act ? `background:${s.bgAccent}; color:#FFFFFF;` : ''}">
+                  <span class="text-lg leading-none">${s.glyph}</span>
+                  <span>${s.name}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Ficha ilustrada del signo activo -->
+        <div id="active-zodiac-card" class="rounded-[2rem] border theme-elevated p-5 sm:p-8 animate-fade-in">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-7 items-start">
+            <div class="md:col-span-4 space-y-4 text-center">
+              ${Illustrations.zodiacCard(z)}
+              <div class="grid grid-cols-2 gap-2 text-left text-xs">
+                <div class="p-2.5 rounded-xl border theme-soft"><span class="theme-muted block text-[10px] uppercase">Mejor día</span><strong class="theme-heading">${z.day}</strong></div>
+                <div class="p-2.5 rounded-xl border theme-soft"><span class="theme-muted block text-[10px] uppercase">Vela</span><strong class="theme-heading">${z.candle}</strong></div>
+                <div class="p-2.5 rounded-xl border theme-soft col-span-2"><span class="theme-muted block text-[10px] uppercase">Cristal aliado (junto a la vela)</span><strong class="theme-heading">${z.crystal}</strong></div>
+              </div>
+            </div>
+
+            <div class="md:col-span-8 space-y-5">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span class="text-xs font-bold uppercase tracking-widest theme-gold">Ritual ${z.code} · ${z.dates}</span>
+                  <h3 class="font-serif text-3xl sm:text-4xl font-bold theme-heading">${z.glyph} ${z.name} en 2027</h3>
+                  <p class="text-xs sm:text-sm font-medium theme-gold mt-0.5">${z.focus}</p>
+                </div>
+                <button class="btn-fav p-2.5 rounded-xl border theme-soft flex items-center gap-1.5 text-xs font-semibold" data-fav-id="z-${z.id}">
+                  <svg class="w-4 h-4" style="color: var(--accent-rose);" fill="${AppState.favorites.includes('z-' + z.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
+                  </svg>
+                  <span>${AppState.favorites.includes('z-' + z.id) ? 'Guardado' : 'Guardar'}</span>
+                </button>
+              </div>
+
+              <p class="text-sm leading-relaxed"><strong>Energía 2027:</strong> ${escapeHTML(z.outlook)}</p>
+              <p class="text-sm theme-muted"><strong>Intención del baño:</strong> ${escapeHTML(z.intent)}</p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl border theme-soft space-y-2">
+                  <h4 class="text-xs font-bold uppercase tracking-widest theme-gold">Ingredientes</h4>
+                  <ul class="space-y-1.5 text-sm">
+                    ${z.ingredients.map((ing, idx) => {
+                      const ck = `z-${z.id}-ing-${idx}`;
+                      return `<label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" class="ritual-check mt-1 accent-amber-600" data-check-key="${ck}" ${AppState.checked[ck] ? 'checked' : ''}/><span>${escapeHTML(ing)}</span></label>`;
+                    }).join('')}
+                  </ul>
+                </div>
+                <div class="p-4 rounded-2xl border theme-soft space-y-2">
+                  <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold uppercase tracking-widest theme-gold">Preparación</h4>
+                    <button class="btn-launch-timer text-[11px] font-semibold theme-gold underline" data-sec="900" data-lbl="Reposo · ${z.name}">⏱ 15m</button>
+                  </div>
+                  <p class="text-sm leading-relaxed">${escapeHTML(z.prep)}</p>
+                </div>
+              </div>
+
+              <div class="decree-box p-4 sm:p-5 rounded-r-2xl space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-widest theme-gold">Decreto 2027 · ${z.name}</span>
+                  <button class="btn-copy-decree text-[11px] font-medium px-2.5 py-1 rounded-lg border theme-soft" data-text="${escapeHTML(z.decree)}">Copiar decreto</button>
+                </div>
+                <p class="font-serif italic text-lg sm:text-xl leading-relaxed theme-heading">«${escapeHTML(z.decree)}»</p>
+              </div>
+
+              <p class="text-xs sm:text-sm theme-muted"><strong class="theme-gold">✦ Recomendación 2027:</strong> ${escapeHTML(z.tip)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla resumen de los 12 signos -->
+        <div class="rounded-3xl border theme-elevated overflow-hidden">
+          <div class="p-5 border-b" style="border-color: var(--border-soft);">
+            <h3 class="font-serif text-2xl font-bold theme-heading">Tabla resumen rápida — 2027</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="theme-soft uppercase text-[11px] tracking-wider">
+                <tr><th class="p-3.5">Signo</th><th class="p-3.5">Elemento</th><th class="p-3.5">Enfoque 2027</th><th class="p-3.5">Mejor día</th><th class="p-3.5">Aliado estrella</th></tr>
+              </thead>
+              <tbody class="divide-y" style="border-color: var(--border-soft);">
+                ${ZODIAC_DATA.map(s => `
+                  <tr class="cursor-pointer hover:opacity-80 transition btn-select-sign" data-sign="${s.id}">
+                    <td class="p-3.5 font-semibold theme-heading whitespace-nowrap">${s.glyph} ${s.name}</td>
+                    <td class="p-3.5">${s.element}</td>
+                    <td class="p-3.5">${s.focus}</td>
+                    <td class="p-3.5 whitespace-nowrap">${s.day}</td>
+                    <td class="p-3.5">${s.herbStar}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        ${chapterNavFooter('cap9')}
+      </section>`;
+    },
+
+    apendices() {
+      const filteredHerbs = HERBS_DATA.filter(h => {
+        const matchCat = AppState.herbFilter === 'all' || h.cat === AppState.herbFilter;
+        const q = AppState.herbQuery.trim().toLowerCase();
+        const matchQ = !q || h.name.toLowerCase().includes(q) || h.energy.toLowerCase().includes(q) || h.note.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const freshMin = (AppState.dryBase * 2).toFixed(AppState.dryBase % 1 ? 1 : 0);
+      const freshMax = (AppState.dryBase * 3).toFixed(AppState.dryBase % 1 ? 1 : 0);
+      const waterL = AppState.peopleScale * 2;
+
+      return `
+      <section class="space-y-8 animate-fade-in">
+        <header class="text-center max-w-2xl mx-auto space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.25em] theme-gold">Apéndices A · B · C</p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold theme-heading">Herbario, Calendario 2027 y Guía Práctica</h2>
+        </header>
+
+        <!-- Apéndice A: Herbario con filtro -->
+        <div class="rounded-3xl border theme-elevated p-5 sm:p-7 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-widest theme-gold">Apéndice A</p>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold theme-heading">Herbario energético (${HERBS_DATA.length} plantas)</h3>
+            </div>
+            <input id="herb-search-input" type="text" value="${escapeHTML(AppState.herbQuery)}" placeholder="Filtrar planta..." class="px-3.5 py-2 rounded-xl border theme-soft text-sm outline-none focus:border-amber-500 w-full sm:w-56" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${[['all', 'Todas (27)'], ['dulce', 'Dulces'], ['amargo', 'Amargas / Limpieza'], ['protectora', 'Neutrales / Protectoras']].map(([k, lbl]) => `
+              <button class="herb-filter-btn px-3.5 py-1.5 rounded-full border text-xs font-semibold transition ${AppState.herbFilter === k ? 'theme-border-gold text-white' : 'theme-soft'}" data-cat="${k}" style="${AppState.herbFilter === k ? 'background:#16263B;' : ''}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div id="herb-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${filteredHerbs.map(h => `
+              <div class="p-4 rounded-2xl border theme-soft space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <p class="font-serif text-lg font-bold theme-heading leading-tight">${escapeHTML(h.name)}</p>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border" style="${h.cat === 'amargo' ? 'color:var(--accent-bitter);border-color:rgba(70,96,102,0.35);' : h.cat === 'dulce' ? 'color:var(--accent-sweet);border-color:rgba(158,104,48,0.35);' : 'color:var(--accent-sage);border-color:rgba(88,114,93,0.35);'}">${h.cat}</span>
+                </div>
+                <p class="text-xs leading-relaxed"><strong>Energía:</strong> ${escapeHTML(h.energy)}</p>
+                <p class="text-[11px] theme-muted"><strong>Cuidado:</strong> ${escapeHTML(h.note)}</p>
+              </div>
+            `).join('') || `<p class="text-sm theme-muted col-span-full text-center py-6">No hay plantas que coincidan con tu filtro.</p>`}
+          </div>
+        </div>
+
+        <!-- Apéndice B: Calendario 2027 -->
+        <div class="rounded-3xl border theme-elevated p-5 sm:p-7 space-y-4">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest theme-gold">Apéndice B</p>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold theme-heading">Calendario ritual clave de 2027</h3>
+          </div>
+          <div class="divide-y" style="border-color: var(--border-soft);">
+            ${CALENDAR_2027.map(ev => `
+              <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 items-start">
+                <span class="sm:col-span-3 text-xs font-bold uppercase tracking-wider theme-gold">${escapeHTML(ev.date)}</span>
+                <span class="sm:col-span-4 text-sm font-semibold theme-heading">${escapeHTML(ev.event)}</span>
+                <span class="sm:col-span-5 text-xs sm:text-sm theme-muted">${escapeHTML(ev.action)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Apéndice C: Calculadora interactiva y cuidados -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-3xl border theme-elevated p-6 space-y-4">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-widest theme-gold">Apéndice C · Herramienta</p>
+              <h3 class="font-serif text-2xl font-bold theme-heading">Conversor rápido de hierbas y agua</h3>
+            </div>
+            <div class="space-y-3 text-sm">
+              <div class="p-4 rounded-2xl border theme-soft space-y-2">
+                <label class="flex items-center justify-between text-xs font-semibold">
+                  <span>Cucharadas de hierba seca:</span>
+                  <span class="theme-gold text-base font-bold" id="val-dry">${AppState.dryBase} cda</span>
+                </label>
+                <input id="range-dry" type="range" min="1" max="6" step="0.5" value="${AppState.dryBase}" class="w-full accent-amber-600" />
+                <p class="text-xs theme-muted">Equivale a <strong class="theme-heading" id="val-fresh">${freshMin} a ${freshMax} cucharadas</strong> (o puñado proporcional) de hierba fresca.</p>
+              </div>
+              <div class="p-4 rounded-2xl border theme-soft space-y-2">
+                <label class="flex items-center justify-between text-xs font-semibold">
+                  <span>Personas que tomarán el baño:</span>
+                  <span class="theme-gold text-base font-bold" id="val-people">${AppState.peopleScale}</span>
+                </label>
+                <input id="range-people" type="range" min="1" max="6" step="1" value="${AppState.peopleScale}" class="w-full accent-amber-600" />
+                <p class="text-xs theme-muted">Prepara <strong class="theme-heading" id="val-water">${waterL} litros de agua</strong> (multiplica los ingredientes por ${AppState.peopleScale} en una olla amplia).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl border theme-elevated p-6 space-y-4">
+            <h3 class="font-serif text-2xl font-bold theme-heading">Conservación y devolución a la tierra</h3>
+            <ul class="space-y-3 text-sm leading-relaxed">
+              <li class="p-3.5 rounded-2xl border theme-soft"><strong class="theme-gold">Duración:</strong> Los baños no llevan conservantes; úsalos el mismo día. Sobrantes refrigerados en vidrio máximo 24 h (recalentar sin hervir).</li>
+              <li class="p-3.5 rounded-2xl border theme-soft"><strong class="theme-gold">Devolución a la tierra:</strong> Envuelve pétalos y ramas en papel marrón para compostar o enterrar al pie de un árbol (si contienen sal o vinagre, deposita en el contenedor orgánico).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Epílogo y nota responsable -->
+        <div class="rounded-[2rem] border theme-border-gold p-7 sm:p-10 text-center space-y-4" style="background: var(--decree-bg);">
+          <span class="theme-gold text-2xl">✦</span>
+          <h3 class="font-serif text-3xl sm:text-4xl font-bold theme-heading">Epílogo: El agua recuerda, tú decides qué le entregas</h3>
+          <p class="font-serif italic text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed">
+            Una sola rama de romero hervida con calma y respeto transforma más una vida que veinte ingredientes mezclados con prisa y temor. Que el agua tibia te encuentre siempre listo para soltar lo que pesa y sembrar con manos limpias el hermoso capítulo que <strong>2027</strong> trae para ti.
+          </p>
+          <p class="text-[11px] sm:text-xs theme-muted max-w-3xl mx-auto pt-4 border-t" style="border-color: var(--border-soft);">
+            <strong>Nota editorial y de bienestar responsable:</strong> Este libro recoge tradiciones culturales, simbólicas y botánicas de autocuidado y bienestar emocional. Ningún baño energético, ritual, decreto o recomendación astrológica sustituye atención médica, dermatológica, psicológica, financiera o legal. Si estás embarazada, lactando, tienes alergias o convives con niños o mascotas, verifica cada planta y realiza siempre prueba de sensibilidad previa.
+          </p>
+        </div>
+        ${chapterNavFooter('apendices')}
+      </section>`;
+    },
+
+    _renderThemedChapter(chId, label, title, subtitle, plateTitle, plateDesc, extraHTML = '') {
+      const list = RITUALS.filter(r => r.chapter === chId);
+      return `
+      <section class="space-y-8 animate-fade-in">
+        <header class="text-center max-w-2xl mx-auto space-y-2">
+          <p class="text-xs font-bold uppercase tracking-[0.25em] theme-gold">${escapeHTML(label)}</p>
+          <h2 class="font-serif text-4xl sm:text-5xl font-bold theme-heading">${escapeHTML(title)}</h2>
+          <p class="text-sm theme-muted">${escapeHTML(subtitle)}</p>
+        </header>
+        ${renderChapterPlate(chId, plateTitle, plateDesc)}
+        ${extraHTML}
+        <div class="space-y-7">
+          ${list.map(renderRitualCard).join('')}
+        </div>
+        ${chapterNavFooter(chId)}
+      </section>`;
+    }
+  };
+
+  function renderFavoritesView() {
+    const favRituals = RITUALS.filter(r => AppState.favorites.includes(r.id));
+    const favSigns = ZODIAC_DATA.filter(z => AppState.favorites.includes('z-' + z.id));
+    const total = favRituals.length + favSigns.length;
+    return `
+    <section class="space-y-6 animate-fade-in">
+      <header class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.25em] theme-gold">Tu colección personal</p>
+          <h2 class="font-serif text-4xl font-bold theme-heading">Mis Baños Favoritos (${total})</h2>
+        </div>
+        <button id="btn-exit-favs" class="px-4 py-2 rounded-xl border theme-soft text-sm font-medium hover:opacity-85">← Volver al libro</button>
+      </header>
+      ${total === 0 ? `
+        <div class="rounded-3xl border theme-elevated p-12 text-center space-y-3">
+          <p class="text-4xl">❦</p>
+          <p class="font-serif text-2xl theme-heading">Aún no has guardado ningún ritual</p>
+          <p class="text-sm theme-muted max-w-md mx-auto">Pulsa el icono de corazón en cualquier baño o signo zodiacal para crear tu recetario rápido.</p>
+        </div>` : `
+        <div class="space-y-6">
+          ${favRituals.map(renderRitualCard).join('')}
+          ${favSigns.length ? `
+            <div class="space-y-3">
+              <h3 class="font-serif text-2xl font-bold theme-heading">Signos zodiacales guardados (2027)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${favSigns.map(z => `
+                  <button class="btn-open-sign p-5 rounded-3xl border theme-elevated text-left space-y-2 hover:border-amber-500 transition" data-sign="${z.id}">
+                    <p class="font-serif text-2xl font-bold theme-heading">${z.glyph} ${z.name}</p>
+                    <p class="text-xs theme-gold font-semibold">${z.focus}</p>
+                    <p class="text-xs theme-muted italic">«${escapeHTML(z.decree)}»</p>
+                  </button>`).join('')}
+              </div>
+            </div>` : ''}
+        </div>`}
+    </section>`;
+  }
+
+  // -------------------------------------------------------------------------
+  // 6. RENDER PRINCIPAL, ÍNDICE Y EVENTOS
+  // -------------------------------------------------------------------------
+  function renderTOC() {
+    const toc = document.getElementById('toc-list');
+    if (!toc) return;
+    toc.innerHTML = CHAPTERS.map(c => {
+      const active = !AppState.showFavView && !AppState.continuous && AppState.chapter === c.id;
+      return `
+      <button data-goto="${c.id}" class="nav-jump w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition ${active ? 'border theme-border-gold shadow-sm' : 'hover:opacity-80 border border-transparent'}" style="${active ? 'background: var(--bg-elevated);' : ''}">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center font-serif font-bold text-sm shrink-0 border theme-soft theme-gold">${escapeHTML(c.num)}</span>
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-semibold truncate theme-heading">${escapeHTML(c.title)}</p>
+          <p class="text-[11px] theme-muted truncate">${escapeHTML(c.subtitle)}</p>
+        </div>
+      </button>`;
+    }).join('');
+  }
+
+  function renderMain() {
+    const container = document.getElementById('book-container');
+    if (!container) return;
+
+    if (AppState.showFavView) {
+      container.innerHTML = renderFavoritesView();
+    } else if (AppState.continuous) {
+      container.innerHTML = CHAPTERS.map(c => `<div class="mb-20" id="sec-${c.id}">${SectionRenderers[c.id]()}</div>`).join('');
+    } else {
+      container.innerHTML = (SectionRenderers[AppState.chapter] || SectionRenderers.portada)();
+    }
+
+    renderTOC();
+    updateProgressBar();
+    updateFavCount();
+    bindDynamicEvents();
+  }
+
+  function goToChapter(chId, scrollTargetId = null) {
+    AppState.showFavView = false;
+    AppState.chapter = chId;
+    Storage.set('last_chapter', chId);
+    closeSidebar();
+    renderMain();
+
+    if (scrollTargetId) {
+      setTimeout(() => {
+        const t = document.getElementById(scrollTargetId);
+        if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else if (AppState.continuous) {
+      const s = document.getElementById('sec-' + chId);
+      if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function bindDynamicEvents() {
+    // Navegación entre capítulos
+    document.querySelectorAll('.nav-jump').forEach(btn => {
+      btn.addEventListener('click', () => goToChapter(btn.dataset.goto));
+    });
+
+    // Salir de favoritos
+    const exitFav = document.getElementById('btn-exit-favs');
+    if (exitFav) exitFav.addEventListener('click', () => { AppState.showFavView = false; renderMain(); });
+
+    // Guardar / quitar favoritos
+    document.querySelectorAll('.btn-fav').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.favId;
+        const idx = AppState.favorites.indexOf(id);
+        if (idx >= 0) {
+          AppState.favorites.splice(idx, 1);
+          showToast('Eliminado de favoritos');
+        } else {
+          AppState.favorites.push(id);
+          showToast('Guardado en tus favoritos', '♥');
+        }
+        Storage.set('favorites', AppState.favorites);
+        renderMain();
+      });
+    });
+
+    // Copiar decreto
+    document.querySelectorAll('.btn-copy-decree').forEach(btn => {
+      btn.addEventListener('click', () => copyTextSafe(btn.dataset.text, 'Decreto copiado al portapapeles'));
+    });
+
+    // Checklist de ingredientes persistente
+    document.querySelectorAll('.ritual-check').forEach(chk => {
+      chk.addEventListener('change', () => {
+        AppState.checked[chk.dataset.checkKey] = chk.checked;
+        Storage.set('checked_items', AppState.checked);
+      });
+    });
+
+    // Checklist de la Tríada de las 72 Horas
+    document.querySelectorAll('.triad-check').forEach(chk => {
+      chk.addEventListener('change', () => {
+        AppState.triad[chk.dataset.triadKey] = chk.checked;
+        Storage.set('triad_72h', AppState.triad);
+        renderMain();
+        if (chk.checked) showToast('Paso completado en tu Tríada 2026–2027', '✧');
+      });
+    });
+
+    // Selector de signo (botones, tabla y cuñas SVG de la rueda celeste)
+    document.querySelectorAll('.btn-select-sign, .zodiac-wedge').forEach(el => {
+      el.addEventListener('click', () => {
+        AppState.activeSign = el.dataset.sign;
+        Storage.set('active_sign', AppState.activeSign);
+        renderMain();
+        setTimeout(() => {
+          const card = document.getElementById('active-zodiac-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.click();
+        }
+      });
+    });
+
+    // Abrir signo guardado desde favoritos
+    document.querySelectorAll('.btn-open-sign').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AppState.activeSign = btn.dataset.sign;
+        Storage.set('active_sign', AppState.activeSign);
+        goToChapter('cap9', 'active-zodiac-card');
+      });
+    });
+
+    // Lanzar temporizador desde un ritual
+    document.querySelectorAll('.btn-launch-timer').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setTimerPreset(Number(btn.dataset.sec || 900), btn.dataset.lbl || 'Reposo');
+        openTimerModal('timer');
+      });
+    });
+
+    // Filtros del herbario (Apéndice A)
+    document.querySelectorAll('.herb-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        AppState.herbFilter = btn.dataset.cat;
+        renderMain();
+      });
+    });
+    const herbInput = document.getElementById('herb-search-input');
+    if (herbInput) {
+      herbInput.addEventListener('input', e => {
+        AppState.herbQuery = e.target.value;
+        const pos = herbInput.selectionStart;
+        renderMain();
+        const ni = document.getElementById('herb-search-input');
+        if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
+      });
+    }
+
+    // Conversores del Apéndice C
+    const rDry = document.getElementById('range-dry');
+    if (rDry) {
+      rDry.addEventListener('input', e => {
+        AppState.dryBase = Number(e.target.value);
+        document.getElementById('val-dry').textContent = `${AppState.dryBase} cda`;
+        const mn = (AppState.dryBase * 2).toFixed(AppState.dryBase % 1 ? 1 : 0);
+        const mx = (AppState.dryBase * 3).toFixed(AppState.dryBase % 1 ? 1 : 0);
+        document.getElementById('val-fresh').textContent = `${mn} a ${mx} cucharadas`;
+      });
+    }
+    const rPeople = document.getElementById('range-people');
+    if (rPeople) {
+      rPeople.addEventListener('input', e => {
+        AppState.peopleScale = Number(e.target.value);
+        document.getElementById('val-people').textContent = `${AppState.peopleScale}`;
+        document.getElementById('val-water').textContent = `${AppState.peopleScale * 2} litros de agua`;
+      });
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // 7. SIDEBAR MÓVIL, BÚSQUEDA GLOBAL, TEMPORIZADOR Y RESPIRACIÓN 4-2-6
+  // -------------------------------------------------------------------------
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+
+  function openSidebar() {
+    sidebar.classList.remove('-translate-x-full');
+    backdrop.classList.remove('hidden');
+  }
+  function closeSidebar() {
+    sidebar.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+  }
+
+  // Búsqueda global
+  const searchModal = document.getElementById('search-modal');
+  const searchInput = document.getElementById('global-search-input');
+  const searchResults = document.getElementById('search-results');
+
+  function openSearch() {
+    searchModal.classList.remove('hidden');
+    searchModal.classList.add('flex');
+    renderSearchResults(searchInput.value);
+    setTimeout(() => searchInput.focus(), 60);
+  }
+  function closeSearch() {
+    searchModal.classList.add('hidden');
+    searchModal.classList.remove('flex');
+  }
+
+  function renderSearchResults(query) {
+    const q = (query || '').trim().toLowerCase();
+    const hits = [];
+
+    RITUALS.forEach(r => {
+      const hay = [r.title, r.typeLabel, r.timing, r.ingredients.join(' '), r.decree].join(' ').toLowerCase();
+      if (!q || hay.includes(q)) {
+        hits.push({ kind: 'ritual', id: r.id, chapter: r.chapter, badge: r.code, title: r.title, sub: r.typeLabel });
+      }
+    });
+    ZODIAC_DATA.forEach(z => {
+      const hay = [z.name, z.element, z.focus, z.herbStar, z.ingredients.join(' '), '2027', 'zodiaco'].join(' ').toLowerCase();
+      if (!q || hay.includes(q)) {
+        hits.push({ kind: 'sign', id: z.id, chapter: 'cap9', badge: z.glyph + ' 2027', title: `${z.name} — Baño 2027`, sub: z.focus });
+      }
+    });
+
+    if (q) {
+      HERBS_DATA.forEach(h => {
+        if ((h.name + ' ' + h.energy).toLowerCase().includes(q)) {
+          hits.push({ kind: 'herb', id: h.name, chapter: 'apendices', badge: 'Planta', title: h.name, sub: h.energy });
+        }
+      });
+    }
+
+    searchResults.innerHTML = hits.length === 0
+      ? `<p class="text-sm theme-muted text-center py-8">Sin resultados para «${escapeHTML(query)}».</p>`
+      : hits.slice(0, 20).map(h => `
+        <button class="search-hit w-full flex items-center justify-between gap-3 p-3 rounded-xl border theme-soft text-left hover:border-amber-500 transition" data-kind="${h.kind}" data-chapter="${h.chapter}" data-id="${escapeHTML(h.id)}">
+          <div class="min-w-0">
+            <p class="text-sm font-semibold theme-heading truncate">${escapeHTML(h.title)}</p>
+            <p class="text-xs theme-muted truncate">${escapeHTML(h.sub)}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border theme-border-gold theme-gold shrink-0">${escapeHTML(h.badge)}</span>
+        </button>
+      `).join('');
+
+    searchResults.querySelectorAll('.search-hit').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const { kind, chapter, id } = btn.dataset;
+        closeSearch();
+        if (kind === 'ritual') {
+          goToChapter(chapter, 'ritual-' + id);
+        } else if (kind === 'sign') {
+          AppState.activeSign = id;
+          Storage.set('active_sign', id);
+          goToChapter('cap9', 'active-zodiac-card');
+        } else {
+          AppState.herbFilter = 'all';
+          AppState.herbQuery = id;
+          goToChapter('apendices');
+        }
+      });
+    });
+  }
+
+  // Temporizador + Campana tibetana
+  const timerModal = document.getElementById('timer-modal');
+  let timerTotal = 900, timerLeft = 900, timerInterval = null;
+  const ringCircumference = 2 * Math.PI * 52;
+
+  function updateTimerDisplay() {
+    const m = String(Math.floor(timerLeft / 60)).padStart(2, '0');
+    const s = String(timerLeft % 60).padStart(2, '0');
+    document.getElementById('timer-display').textContent = `${m}:${s}`;
+    const progress = timerTotal > 0 ? (timerTotal - timerLeft) / timerTotal : 0;
+    document.getElementById('timer-ring').style.strokeDashoffset = String(progress * ringCircumference);
+  }
+
+  function setTimerPreset(sec, label) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerTotal = sec;
+    timerLeft = sec;
+    document.getElementById('timer-label').textContent = label;
+    document.getElementById('btn-timer-start').textContent = 'Iniciar';
+    updateTimerDisplay();
+  }
+
+  function openTimerModal(tab = 'timer') {
+    timerModal.classList.remove('hidden');
+    timerModal.classList.add('flex');
+    switchTimerTab(tab);
+  }
+  function closeTimerModal() {
+    timerModal.classList.add('hidden');
+    timerModal.classList.remove('flex');
+  }
+  function switchTimerTab(tab) {
+    const isT = tab === 'timer';
+    document.getElementById('panel-timer').classList.toggle('hidden', !isT);
+    document.getElementById('panel-breath').classList.toggle('hidden', isT);
+    const tBtn = document.getElementById('tab-timer');
+    const bBtn = document.getElementById('tab-breath');
+    tBtn.style.background = isT ? 'var(--bg-elevated)' : 'transparent';
+    tBtn.classList.toggle('opacity-70', !isT);
+    bBtn.style.background = !isT ? 'var(--bg-elevated)' : 'transparent';
+    bBtn.classList.toggle('opacity-70', isT);
+  }
+
+  // Respiración guiada 4-2-6
+  let breathRunning = false, breathTimer = null, breathTick = 0;
+  function stopBreath() {
+    breathRunning = false;
+    clearInterval(breathTimer);
+    document.getElementById('btn-breath-toggle').textContent = 'Comenzar ciclo';
+    document.getElementById('breath-phase').textContent = 'Listo para pausar';
+    document.getElementById('breath-count').textContent = '•';
+    const orb = document.getElementById('breath-orb');
+    orb.style.transition = 'transform 1.2s ease';
+    orb.style.transform = 'scale(1)';
+  }
+  function startBreath() {
+    breathRunning = true;
+    breathTick = 0;
+    document.getElementById('btn-breath-toggle').textContent = 'Detener';
+    const orb = document.getElementById('breath-orb');
+    const phaseEl = document.getElementById('breath-phase');
+    const countEl = document.getElementById('breath-count');
+
+    const stepFn = () => {
+      const cycle = breathTick % 12; // 0..3 inhala, 4..5 sostén, 6..11 exhala
+      if (cycle < 4) {
+        phaseEl.textContent = 'Inhala despacio…';
+        countEl.textContent = String(4 - cycle);
+        if (cycle === 0) {
+          orb.style.transition = 'transform 4s ease-in-out';
+          orb.style.transform = 'scale(1.55)';
+        }
+      } else if (cycle < 6) {
+        phaseEl.textContent = 'Sostén en calma';
+        countEl.textContent = String(6 - cycle);
+      } else {
+        phaseEl.textContent = 'Exhala lento…';
+        countEl.textContent = String(12 - cycle);
+        if (cycle === 6) {
+          orb.style.transition = 'transform 6s ease-in-out';
+          orb.style.transform = 'scale(0.95)';
+        }
+      }
+      breathTick++;
+    };
+    stepFn();
+    breathTimer = setInterval(stepFn, 1000);
+  }
+
+  // -------------------------------------------------------------------------
+  // 8. INICIALIZACIÓN GLOBAL DE EVENTOS
+  // -------------------------------------------------------------------------
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      updateThemeUI();
+      renderMain();
+      updateTimerDisplay();
+
+      // Sidebar móvil
+      document.getElementById('btn-menu').addEventListener('click', openSidebar);
+      document.getElementById('btn-close-sidebar').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      // Portada
+      document.getElementById('btn-home').addEventListener('click', () => goToChapter('portada'));
+
+      // Tema Día / Noche
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        AppState.dark = !AppState.dark;
+        Storage.set('dark_mode', AppState.dark);
+        updateThemeUI();
+        showToast(AppState.dark ? 'Modo Cielo Nocturno activado' : 'Modo Pergamino Solar activado', AppState.dark ? '☾' : '☼');
+      });
+
+      // Favoritos
+      document.getElementById('btn-favorites').addEventListener('click', () => {
+        AppState.showFavView = !AppState.showFavView;
+        renderMain();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Modo continuo vs paginado
+      document.getElementById('btn-toggle-continuous').addEventListener('click', e => {
+        AppState.continuous = !AppState.continuous;
+        AppState.showFavView = false;
+        e.currentTarget.textContent = AppState.continuous ? 'Continuo' : 'Paginado';
+        renderMain();
+        showToast(AppState.continuous ? 'Vista continua: libro completo desplegado' : 'Vista paginada por capítulos');
+      });
+
+      // Impresión
+      document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+      // Búsqueda modal
+      document.getElementById('btn-search').addEventListener('click', openSearch);
+      document.getElementById('btn-close-search').addEventListener('click', closeSearch);
+      searchModal.addEventListener('click', e => { if (e.target === searchModal) closeSearch(); });
+      searchInput.addEventListener('input', e => renderSearchResults(e.target.value));
+      document.querySelectorAll('.quick-filter').forEach(b => {
+        b.addEventListener('click', () => {
+          searchInput.value = b.dataset.q;
+          renderSearchResults(b.dataset.q);
+        });
+      });
+
+      // Atajo de teclado Ctrl/Cmd+K y Escape
+      document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openSearch();
+        } else if (e.key === 'Escape') {
+          closeSearch();
+          closeTimerModal();
+          closeSidebar();
+        }
+      });
+
+      // Temporizador y Respiración
+      document.getElementById('btn-timer-open').addEventListener('click', () => openTimerModal('timer'));
+      document.getElementById('btn-close-timer').addEventListener('click', closeTimerModal);
+      timerModal.addEventListener('click', e => { if (e.target === timerModal) closeTimerModal(); });
+      document.getElementById('tab-timer').addEventListener('click', () => switchTimerTab('timer'));
+      document.getElementById('tab-breath').addEventListener('click', () => switchTimerTab('breath'));
+
+      document.querySelectorAll('.timer-preset').forEach(b => {
+        b.addEventListener('click', () => setTimerPreset(Number(b.dataset.sec), b.dataset.lbl));
+      });
+
+      document.getElementById('btn-timer-start').addEventListener('click', e => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          e.currentTarget.textContent = 'Reanudar';
+        } else {
+          if (timerLeft <= 0) timerLeft = timerTotal;
+          e.currentTarget.textContent = 'Pausar';
+          timerInterval = setInterval(() => {
+            timerLeft--;
+            updateTimerDisplay();
+            if (timerLeft <= 0) {
+              clearInterval(timerInterval);
+              timerInterval = null;
+              document.getElementById('btn-timer-start').textContent = 'Iniciar';
+              playSingingBowl();
+              showToast('Tiempo cumplido — tu infusión está lista', '✦');
+            }
+          }, 1000);
+        }
+      });
+
+      document.getElementById('btn-timer-reset').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerLeft = timerTotal;
+        document.getElementById('btn-timer-start').textContent = 'Iniciar';
+        updateTimerDisplay();
+      });
+
+      document.getElementById('btn-test-bell').addEventListener('click', () => {
+        playSingingBowl();
+        showToast('Cuenco tibetano listo', '♪');
+      });
+
+      document.getElementById('btn-breath-toggle').addEventListener('click', () => {
+        if (breathRunning) stopBreath();
+        else startBreath();
+      });
+    } catch (err) {
+      console.error('Error iniciando Aguas Sagradas:', err);
+    }
+  });
+  </script>
+</body>
+</html>
